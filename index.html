@@ -89,155 +89,49 @@ td.neg{color:var(--red);font-weight:600}
 <script>
   // ===== CONSTANTES (conferir antes de publicar) =====
   const GOOGLE_CLIENT_ID = "SEU_CLIENT_ID_AQUI.apps.googleusercontent.com";
-  const API_URL = "https://script.google.com/macros/s/AKfycbwUWrPX8-Lp2MX8Y8Mew7nSjX-C6sIBFQKZ85YpvPv3N2ZxMGvqXohhbjgfSbdqlK1GpA/exec"; // reservado para a próxima etapa (integração)
-  const NUTRI_EMAILS = ["caiovinicios005@gmail.com", "naylachawanne00@gmail.com"]; // contas de nutricionista (minúsculas)
+  const API_URL = "https://script.google.com/macros/s/AKfycbwUWrPX8-Lp2MX8Y8Mew7nSjX-C6sIBFQKZ85YpvPv3N2ZxMGvqXohhbjgfSbdqlK1GpA/exec";
+  const NUTRI_EMAILS = ["caiovinicios005@gmail.com", "naylachawanne00@gmail.com"]; // minúsculas
+  const VERSAO = "v3";
   // ===================================================
 </script>
 
 <script>
-  const KEY = "nutridiet_v1";
   const REFS_PADRAO = ["Café da manhã", "Lanche da manhã", "Almoço", "Lanche da tarde", "Jantar", "Ceia"];
   const PCT = { "Café da manhã": 25, "Lanche da manhã": 10, "Almoço": 30, "Lanche da tarde": 10, "Jantar": 25, "Ceia": 5 };
   const CATS = { carboidrato: "Carboidrato", proteina: "Proteína", fruta: "Fruta", laticinio: "Laticínio", gordura: "Gordura", vegetal: "Vegetal", outro: "Outro" };
-  const ORIGEM = { base: "Base", profit: "PROFIT", nutri: "Meu" };
-  // Alimentos importados do backup do PROFIT (valores por 100 g). Origem: profit.
-  const SEED = [
-    ["Acaraje completa", "outro", 289, 8.3, 19.1, 19.9, "profit"],
-    ["Achocolatado", "outro", 86, 3.3, 11.4, 2.7, "profit"],
-    ["Amendoim", "gordura", 567.0, 25.8, 16.1, 49.2, "profit"],
-    ["Amendoim Japonês", "gordura", 497, 20, 39, 28, "profit"],
-    ["Arroz branco cozido", "carboidrato", 130.0, 2.7, 28.2, 0.3, "profit"],
-    ["Arroz carreteiro", "carboidrato", 170.0, 8.0, 25.0, 5.0, "profit"],
-    ["Arroz parboilizado", "carboidrato", 123.0, 2.9, 26.0, 0.4, "profit"],
-    ["Arroz parboilizado cozido", "carboidrato", 123.0, 2.9, 26.0, 0.4, "profit"],
-    ["Arroz Temperado - Linguiça", "carboidrato", 185, 7.8, 19.8, 8.2, "profit"],
-    ["Baião de 2", "carboidrato", 152, 5.5, 21.5, 4.8, "profit"],
-    ["Banana", "fruta", 89.0, 1.1, 22.8, 0.3, "profit"],
-    ["Barra de cereal nutry", "outro", 377, 30, 46.7, 12, "profit"],
-    ["Barra de proteina 3 corações", "outro", 554, 30, 34, 22, "profit"],
-    ["Batata frita com cheedar e bacon", "carboidrato", 318, 6.5, 31, 18.5, "profit"],
-    ["Batata palha", "carboidrato", 548, 6, 48, 36.8, "profit"],
-    ["Bisteca assada", "proteina", 165, 33, 0, 3.5, "profit"],
-    ["Bisteca suína", "proteina", 230.0, 27.0, 0.0, 13.0, "profit"],
-    ["Bolacha sal", "carboidrato", 484, 10, 66, 20, "profit"],
-    ["Bolo de aniversário", "carboidrato", 355, 4.1, 53.2, 13.5, "profit"],
-    ["Bolos mistos", "carboidrato", 345, 4.7, 51.4, 13.8, "profit"],
-    ["Cachorro-quente simples", "outro", 280.0, 10.0, 30.0, 13.0, "profit"],
-    ["Calabresa fina", "gordura", 360, 19, 1.2, 31, "profit"],
-    ["Carne assada", "proteina", 250.0, 29.0, 2.0, 14.0, "profit"],
-    ["Carne cozida bovina", "proteina", 190, 28, 0, 8.5, "profit"],
-    ["Carne moída - Acem", "proteina", 212, 26.7, 0, 11.8, "profit"],
-    ["Carne moída comum", "proteina", 260.0, 26.0, 0.0, 18.0, "profit"],
-    ["Castanha de caju", "gordura", 553.0, 18.0, 30.0, 44.0, "profit"],
-    ["Chocotone", "outro", 372, 6.5, 49, 16.5, "profit"],
-    ["Clube social", "outro", 464, 6.4, 57, 24, "profit"],
-    ["Comida baiana", "outro", 174, 9.9, 13.8, 8.7, "profit"],
-    ["Costela suína", "gordura", 320.0, 25.0, 0.0, 24.0, "profit"],
-    ["Coxa de frango sem pele", "proteina", 175.0, 26.0, 0.0, 7.0, "profit"],
-    ["Coxinha de frango", "outro", 300.0, 10.0, 30.0, 17.0, "profit"],
-    ["Cremosinho", "carboidrato", 118, 3, 19, 3, "profit"],
-    ["Cremosinho zorzo", "carboidrato", 389, 0, 97, 0, "profit"],
-    ["Cuscuz de milho cozido", "carboidrato", 112.0, 2.2, 25.0, 0.7, "profit"],
-    ["Cuscuz Temperado", "carboidrato", 190, 8.4, 15.4, 10.3, "profit"],
-    ["Escondidinho de carne", "carboidrato", 180.0, 10.0, 20.0, 7.0, "profit"],
-    ["Estrogonofe", "proteina", 155, 15.8, 4.2, 8.3, "profit"],
-    ["Farinha lactea com mucilon", "carboidrato", 396, 11.5, 78.5, 4, "profit"],
-    ["Farofa", "carboidrato", 350.0, 3.0, 80.0, 3.0, "profit"],
-    ["Farofa de banana", "fruta", 280, 6.2, 41.6, 10.7, "profit"],
-    ["Feijao com Calabresa", "carboidrato", 114, 6.5, 10.8, 4.8, "profit"],
-    ["Feijão cozido", "carboidrato", 76.0, 4.8, 13.6, 0.5, "profit"],
-    ["Feijão preto", "carboidrato", 77.0, 4.5, 14.0, 0.5, "profit"],
-    ["Frango ao molho", "proteina", 170.0, 25.0, 5.0, 5.0, "profit"],
-    ["Frango desfiado", "proteina", 165.0, 31.0, 0.0, 4.0, "profit"],
-    ["Frango empanado", "proteina", 250.0, 18.0, 15.0, 13.0, "profit"],
-    ["Frango frito", "proteina", 280, 22, 8.5, 17.2, "profit"],
-    ["Frango xadrez", "proteina", 169, 17.9, 7, 12, "profit"],
-    ["Fígado bovino acebolado", "proteina", 198, 22, 5.5, 9.1, "profit"],
-    ["Galinhada", "carboidrato", 145, 6.5, 23, 2.8, "profit"],
-    ["Gema de ovo", "gordura", 322.0, 15.9, 3.6, 26.5, "profit"],
-    ["Hamburguer jundiai 🍔", "proteina", 215, 13.2, 4.2, 16.2, "profit"],
-    ["Hambúrguer caseiro", "proteina", 196, 14.8, 13.7, 8.9, "profit"],
-    ["Hambúrguer de frango", "proteina", 190.0, 18.0, 8.0, 9.0, "profit"],
-    ["Hambúrguer simples", "proteina", 290.0, 14.0, 30.0, 14.0, "profit"],
-    ["Hipercalorico ultra mass", "carboidrato", 369, 4.4, 88.1, 1.4, "profit"],
-    ["Hits sol", "outro", 462, 6.7, 57, 23, "profit"],
-    ["Leite condensado", "laticinio", 314, 8, 57, 6, "profit"],
-    ["Leite integral", "laticinio", 61.0, 3.2, 4.8, 3.3, "profit"],
-    ["Linguiça suína", "gordura", 300.0, 16.0, 2.0, 25.0, "profit"],
-    ["Lombo ao Molho Madeira", "proteina", 165, 22.1, 3.8, 6.5, "profit"],
-    ["Macarronada de soja", "fruta", 144, 8.6, 21.9, 2.8, "profit"],
-    ["Macarrão com Queijo", "fruta", 164, 6.8, 19.5, 6.5, "profit"],
-    ["Macarrão cozido", "fruta", 157.0, 5.8, 30.9, 0.9, "profit"],
-    ["Margarina", "gordura", 717.0, 0.2, 0.7, 81.0, "profit"],
-    ["Maçã", "fruta", 52.0, 0.3, 13.8, 0.2, "profit"],
-    ["Mel", "carboidrato", 304.0, 0.3, 82.4, 0.0, "profit"],
-    ["Miojo", "carboidrato", 81, 1.7, 11.2, 3.2, "profit"],
-    ["Miojo talharim", "carboidrato", 169, 3.7, 23, 6.9, "profit"],
-    ["Mussarela", "laticinio", 300.0, 22.0, 3.0, 22.0, "profit"],
-    ["Ovo inteiro", "proteina", 143.0, 12.6, 0.7, 9.5, "profit"],
-    ["Ovo inteiro frito", "proteina", 240, 14.6, 0.8, 19.5, "profit"],
-    ["Ovo mexido", "outro", 166.0, 10.0, 1.0, 13.0, "profit"],
-    ["Pao brioche", "carboidrato", 300, 8.4, 45, 5.2, "profit"],
-    ["Pasta de amendoim", "gordura", 588.0, 25.0, 20.0, 50.0, "profit"],
-    ["Pastel de carne", "outro", 300.0, 11.0, 32.0, 15.0, "profit"],
-    ["Patinho", "proteina", 219.0, 35.0, 0.0, 8.0, "profit"],
-    ["Patinho frito", "proteina", 219, 31.5, 0, 9.5, "profit"],
-    ["Patê de frango", "proteina", 118.8, 17.8, 4.7, 2.9, "profit"],
-    ["Peito de frango cozido", "proteina", 165.0, 31.0, 0.0, 3.6, "profit"],
-    ["Peito de frango grelhado", "proteina", 190.0, 31.0, 0.0, 7.0, "profit"],
-    ["Peito de frango sem pele", "proteina", 165.0, 31.0, 0.0, 3.6, "profit"],
-    ["Presunto", "proteina", 145.0, 16.0, 2.0, 8.0, "profit"],
-    ["Purê de batata", "carboidrato", 110.0, 2.0, 18.0, 4.0, "profit"],
-    ["Pão de forma", "carboidrato", 265.0, 9.0, 49.0, 3.0, "profit"],
-    ["Pão de hambúrguer", "carboidrato", 275.0, 9.0, 51.0, 4.5, "profit"],
-    ["Pão de leite", "carboidrato", 310.0, 9.0, 53.0, 7.0, "profit"],
-    ["Pão de queijo", "laticinio", 350.0, 8.0, 40.0, 17.0, "profit"],
-    ["Pão doce", "carboidrato", 355, 4.5, 54.7, 13.1, "profit"],
-    ["Pão francês", "carboidrato", 300.0, 9.0, 58.0, 3.0, "profit"],
-    ["Pão integral", "carboidrato", 247.0, 13.0, 41.0, 4.0, "profit"],
-    ["Pão, Presunto e queijo", "laticinio", 299, 15.6, 36, 10, "profit"],
-    ["Queijo minas", "laticinio", 336, 18.8, 2.4, 28, "profit"],
-    ["Requeijão", "laticinio", 250.0, 7.0, 3.0, 23.0, "profit"],
-    ["Requeijão Cremoso", "laticinio", 257, 9.3, 3, 23, "profit"],
-    ["Salada fresca", "vegetal", 16, 0.8, 3.3, 0.1, "profit"],
-    ["Seleta de legumes", "vegetal", 65, 2.2, 12.5, 0.4, "profit"],
-    ["Shake - Pó", "carboidrato", 358, 12.8, 69.3, 3.2, "profit"],
-    ["Sol levinhos", "outro", 448, 8.8, 56, 21, "profit"],
-    ["Strogonoff de frango", "proteina", 170.0, 17.0, 7.0, 8.0, "profit"],
-    ["Tapioca", "carboidrato", 230.0, 0.2, 57.0, 0.0, "profit"],
-    ["Torrada", "carboidrato", 400.0, 11.0, 75.0, 6.0, "profit"],
-    ["Torta salgada de frango", "proteina", 245.0, 14.0, 25.0, 11.0, "profit"],
-    ["Vitamina", "carboidrato", 113.0, 3.8, 21.3, 2.4, "profit"],
-    ["Vitamina de abacate", "fruta", 104, 2.5, 9.9, 6.9, "profit"],
-    ["Vitamina de shake", "outro", 75, 4.9, 12, 1.1, "profit"],
-    ["Whey protein BlackSkull", "proteina", 370, 70, 21, 2.3, "profit"]
-  ];
+  const ORIGEM = { profit: "PROFIT", nutri: "Meu" };
+  const MSG_ERRO = {
+    nome_obrigatorio: "Informe o nome do alimento.",
+    nome_e_email_obrigatorios: "Informe nome e e-mail.",
+    email_reservado: "Este e-mail é de nutricionista.",
+    email_duplicado: "Este e-mail já está cadastrado.",
+    sem_permissao: "Você não tem permissão para isso.",
+    nada_marcado: "Marque ao menos uma refeição antes de enviar.",
+    peso_obrigatorio: "Informe o peso.",
+    texto_obrigatorio: "Escreva a observação.",
+    data_invalida: "Data inválida.",
+    cliente_inexistente: "Cliente não encontrado."
+  };
 
   // ===== UTIL =====
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad = n => String(n).padStart(2, "0");
   const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-  const hora = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const fmtData = iso => iso.split("-").reverse().join("/");
   const num = v => Number(v) || 0;
   const r1 = n => Math.round(n * 10) / 10;
-  const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); };
+  const rodape = () => `<p class="rodape">NUTRIDIET · ${VERSAO}</p>`;
+  const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); };
+  const decodeJwt = token => {
+    const b = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
+  };
 
-  // ===== DADOS (local por enquanto; trocar por API na próxima etapa) =====
-  function carregar() {
-    let s = null;
-    try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-    if (!s || !Array.isArray(s.alimentos)) s = { alimentos: [], clientes: [] };
-    const nomes = new Set(s.alimentos.map(a => a.nome.toLowerCase()));
-    SEED.forEach((a, i) => {
-      if (nomes.has(a[0].toLowerCase())) return;
-      s.alimentos.push({ id: "p" + i, nome: a[0], categoria: a[1], kcal: a[2], prot: a[3], carb: a[4], gord: a[5], origem: a[6] });
-    });
-    return s;
-  }
-  let db = carregar();
-  const salvar = () => localStorage.setItem(KEY, JSON.stringify(db));
+  // ===== ESTADO =====
+  let db = { alimentos: [], clientes: [] };
+  let ui = { email: null, token: null, papel: null, aba: "hoje", sub: "dieta", clienteId: null, refSel: null, editAlimento: null, busca: "", gisPronto: false };
+
   const food = id => db.alimentos.find(a => a.id === id);
   const cli = () => db.clientes.find(c => c.id === ui.clienteId);
 
@@ -250,44 +144,97 @@ td.neg{color:var(--red);font-weight:600}
     }, { kcal: 0, prot: 0, carb: 0, gord: 0 });
   }
   const descreveTipo = t => t.itens.map(it => { const f = food(it.id); return f ? `${f.nome} ${it.g} g` : null; }).filter(Boolean).join(" + ");
-  const ensurePlano = (c, ref) => { if (!c.planos[ref]) c.planos[ref] = [{ itens: [] }, { itens: [] }, { itens: [] }]; };
 
-  // ===== SESSÃO =====
-  let ui = { email: sessionStorage.getItem("nd_email"), aba: "hoje", sub: "dieta", clienteId: null, refSel: null, editAlimento: null, busca: "", gisPronto: false };
-
-  function papelDe(email) {
-    if (!email) return null;
-    if (NUTRI_EMAILS.map(e => e.toLowerCase()).includes(email)) return "nutri";
-    const c = db.clientes.find(x => x.email === email);
-    if (c) { ui.clienteId = c.id; return "cliente"; }
-    return null;
+  // ===== API =====
+  async function api(acao, dados = {}) {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ token: ui.token, acao, dados })
+    });
+    const j = await r.json();
+    if (j.erro === "nao_autenticado") { sessaoExpirou(); throw new Error("sessao"); }
+    if (j.erro) throw new Error(j.erro);
+    return j.dados;
   }
 
-  // Login Google: aqui só lemos o perfil. A validação real do token deve ser feita no servidor (próxima etapa).
-  function onGoogleCredential(resp) {
-    const b64 = resp.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-    const p = JSON.parse(new TextDecoder().decode(bytes));
-    if (!p.email_verified) return toast("E-mail Google não verificado.");
-    ui.email = p.email.toLowerCase();
-    sessionStorage.setItem("nd_email", ui.email);
+  // Executa uma ação na API, mostra erro se houver, e recarrega os dados
+  async function fazer(acao, dados, sucesso) {
+    try {
+      await api(acao, dados);
+      if (sucesso) toast(sucesso);
+      await sincronizar();
+    } catch (e) {
+      if (e.message !== "sessao") toast(MSG_ERRO[e.message] || "Erro: " + e.message);
+    }
+  }
+
+  async function sincronizar() {
+    db = await api("carregar");
+    if (ui.papel === "cliente") {
+      const me = db.clientes[0];
+      if (me) ui.clienteId = me.id;
+    }
     render();
   }
 
+  // ===== SESSÃO =====
+  async function onGoogleCredential(resp) {
+    const p = decodeJwt(resp.credential);
+    if (!p.email_verified) return toast("E-mail Google não verificado.");
+    ui.token = resp.credential;
+    ui.email = p.email.toLowerCase();
+    sessionStorage.setItem("nd_token", ui.token);
+    await entrarNoApp();
+  }
+
+  async function entrarNoApp() {
+    ui.papel = NUTRI_EMAILS.includes(ui.email) ? "nutri" : "cliente";
+    try {
+      await sincronizar();
+      if (ui.papel === "cliente" && !db.clientes.length) ui.papel = "semacesso";
+      render();
+    } catch (e) {
+      if (e.message === "sessao") return;
+      if (e.message === "sem_acesso") { ui.papel = "semacesso"; render(); return; }
+      toast("Erro ao conectar: " + e.message);
+      render();
+    }
+  }
+
+  function sessaoExpirou() {
+    sessionStorage.removeItem("nd_token");
+    ui.token = null; ui.email = null; ui.papel = null;
+    toast("Sessão expirada. Entre de novo.");
+    render();
+  }
+
+  function restaurarSessao() {
+    const t = sessionStorage.getItem("nd_token");
+    if (!t) return;
+    try {
+      const p = decodeJwt(t);
+      if (p.exp * 1000 < Date.now()) { sessaoExpirou(); return; }
+      ui.token = t; ui.email = p.email.toLowerCase();
+      ui.papel = "carregando";
+    } catch (e) { sessionStorage.removeItem("nd_token"); }
+  }
+
   function sair() {
-    sessionStorage.removeItem("nd_email");
-    ui = { ...ui, email: null, clienteId: null, aba: "hoje", sub: "dieta", editAlimento: null };
+    sessionStorage.removeItem("nd_token");
     if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
+    db = { alimentos: [], clientes: [] };
+    ui = { ...ui, email: null, token: null, papel: null, clienteId: null, aba: "hoje", sub: "dieta", editAlimento: null };
     render();
   }
 
   // ===== RENDER =====
   function render() {
-    const papel = papelDe(ui.email);
     $("#btn-sair").hidden = !ui.email;
     if (!ui.email) $("#app").innerHTML = telaLogin();
-    else if (papel === "nutri") $("#app").innerHTML = telaNutri();
-    else if (papel === "cliente") $("#app").innerHTML = telaCliente();
+    else if (ui.papel === "carregando") $("#app").innerHTML = `<section class="card"><p class="muted">Carregando…</p></section>${rodape()}`;
+    else if (ui.papel === "nutri") $("#app").innerHTML = telaNutri();
+    else if (ui.papel === "cliente") $("#app").innerHTML = telaCliente();
     else $("#app").innerHTML = semAcesso();
     if (!ui.email && ui.gisPronto) {
       google.accounts.id.renderButton($("#g-btn"), { theme: "outline", size: "large", locale: "pt-BR", width: 280, text: "signin_with" });
@@ -303,14 +250,13 @@ td.neg{color:var(--red);font-weight:600}
       <p class="muted">Use sua conta Google. Nutricionistas e clientes cadastrados entram por aqui.</p>
       <div id="g-btn"></div>
       ${configurado ? "" : `<div class="aviso">Configure GOOGLE_CLIENT_ID no index.html para ativar o login.</div>`}
-    </section>
-    <p class="rodape">NUTRIDIET · v1</p>`;
+    </section>${rodape()}`;
   }
 
   function semAcesso() {
     return `<section class="card"><h2>Sem acesso</h2>
       <p class="muted">Este e-mail não está cadastrado. Peça à sua nutricionista para liberar o acesso.</p>
-      <button class="ghost" data-act="sair">Trocar de conta</button></section>`;
+      <button class="ghost" data-act="sair">Trocar de conta</button></section>${rodape()}`;
   }
 
   // ===== NUTRICIONISTA =====
@@ -321,7 +267,7 @@ td.neg{color:var(--red);font-weight:600}
     else if (ui.aba === "alimentos") corpo = abaAlimentos();
     else if (ui.aba === "cliente") corpo = abaCliente();
     else corpo = abaClientes();
-    return topo + corpo + `<p class="rodape">NUTRIDIET · v1</p>`;
+    return topo + corpo + rodape();
   }
 
   function abaHoje() {
@@ -366,16 +312,16 @@ td.neg{color:var(--red);font-weight:600}
       <p class="muted">${esc(c.email)}</p>
       ${tabs([["dieta", "Dieta"], ["progresso", "Progresso"], ["obs", "Observações"], ["rel", "Relatórios"]], ui.sub, "sub")}
       ${conteudo}
-      <div class="card mt"><button class="danger" data-act="excluirCliente" data-id="${c.id}">Excluir cliente</button></div>`;
+      <div class="card mt"><button class="danger" data-act="excluirCliente">Excluir cliente</button></div>`;
   }
 
   // -- Dieta --
   function subDieta(c) {
     if (!c.refeicoes.includes(ui.refSel)) ui.refSel = c.refeicoes[0];
     const ref = ui.refSel;
-    ensurePlano(c, ref);
+    const plano = c.planos[ref] || [{ itens: [] }, { itens: [] }, { itens: [] }];
     const opcoes = c.refeicoes.map(r => `<option value="${esc(r)}" ${r === ref ? "selected" : ""}>${esc(r)}</option>`).join("");
-    const tipos = c.planos[ref].map((t, i) => cardTipo(t, i, ref)).join("");
+    const tipos = plano.map((t, i) => cardTipo(t, i, ref)).join("");
     return `
       <div class="card">
         <label for="sel-ref">Refeição</label>
@@ -453,16 +399,16 @@ td.neg{color:var(--red);font-weight:600}
 
   // -- Observações --
   function subObs(c) {
-    const lista = [...c.observacoes].map((o, i) => ({ ...o, i })).reverse().map(o =>
+    const lista = [...c.observacoes].reverse().map(o =>
       `<div class="card"><div class="row"><small class="muted">${fmtData(o.data)}</small>
-        <button class="ghost xs" data-act="excluirObs" data-i="${o.i}">Excluir</button></div>
+        <button class="ghost xs" data-act="excluirObs" data-id="${esc(o.id)}">Excluir</button></div>
         <p style="margin:6px 0 0">${esc(o.texto)}</p></div>`).join("") || `<small class="muted">Sem observações.</small>`;
     return `<div class="card"><label for="o-texto">Nova observação</label>
       <textarea id="o-texto" placeholder="Ex.: ajustar carboidrato do jantar."></textarea>
       <button class="full" data-act="salvarObs">Salvar observação</button></div>${lista}`;
   }
 
-  // -- Relatórios (usa o snapshot salvo no envio) --
+  // -- Relatórios (usa o snapshot salvo pelo servidor no envio) --
   function subRel(c) {
     if (!c.relatorios.length) return `<small class="muted">Nenhum relatório recebido.</small>`;
     return [...c.relatorios].reverse().map(r => {
@@ -511,19 +457,20 @@ td.neg{color:var(--red);font-weight:600}
     const l = db.alimentos.filter(a => !q || a.nome.toLowerCase().includes(q));
     if (!l.length) return `<p class="muted">Nenhum alimento encontrado.</p>`;
     return l.map(a => `<div class="card row">
-        <div class="grow"><strong>${esc(a.nome)}</strong> <span class="badge">${ORIGEM[a.origem] || a.origem}</span><br>
+        <div class="grow"><strong>${esc(a.nome)}</strong> <span class="badge">${ORIGEM[a.origem] || "Base"}</span><br>
         <small class="muted">${a.kcal} kcal · P ${a.prot} · C ${a.carb} · G ${a.gord} (por 100 g) · ${CATS[a.categoria] || ""}</small></div>
-        ${a.origem === "base" ? "" : `<button class="ghost xs" data-act="editarAlimento" data-id="${a.id}">Editar</button>
-        <button class="ghost xs" data-act="excluirAlimento" data-id="${a.id}">Excluir</button>`}
+        <button class="ghost xs" data-act="editarAlimento" data-id="${esc(a.id)}">Editar</button>
+        <button class="ghost xs" data-act="excluirAlimento" data-id="${esc(a.id)}">Excluir</button>
       </div>`).join("");
   }
 
   // ===== CLIENTE =====
   function telaCliente() {
     const c = cli();
+    if (!c) return semAcesso();
     const d = hojeISO();
     const refs = c.refeicoes;
-    const marcas = (c.marcas || {})[d] || {};
+    const marcas = c.marcas[d] || {};
     const feitas = refs.filter(r => marcas[r] !== undefined).length;
 
     const blocos = refs.map(ref => {
@@ -554,7 +501,8 @@ td.neg{color:var(--red);font-weight:600}
       ${blocos || `<div class="card"><small class="muted">Sua nutricionista ainda não montou as refeições.</small></div>`}
       <button class="full" data-act="enviar">📨 Enviar relatório para a nutricionista</button>
       <h2 class="mt">Seus envios</h2>
-      <div class="card">${envios || `<small class="muted">Nenhum envio ainda.</small>`}</div>`;
+      <div class="card">${envios || `<small class="muted">Nenhum envio ainda.</small>`}</div>
+      ${rodape()}`;
   }
 
   // ===== AÇÕES =====
@@ -564,129 +512,126 @@ td.neg{color:var(--red);font-weight:600}
     sub: el => { ui.sub = el.dataset.v; render(); },
     abrirCliente: el => { ui.clienteId = el.dataset.id; ui.aba = "cliente"; ui.sub = "dieta"; ui.refSel = null; render(); },
 
-    salvarCliente() {
+    // Clientes
+    async salvarCliente() {
       const nome = $("#n-nome").value.trim();
       const email = $("#n-email").value.trim().toLowerCase();
       if (!nome || !email) return toast("Informe nome e e-mail.");
       if (!/^\S+@\S+\.\S+$/.test(email)) return toast("E-mail inválido.");
-      if (NUTRI_EMAILS.includes(email) || db.clientes.some(c => c.email === email)) return toast("Este e-mail já está cadastrado.");
-      db.clientes.push({
-        id: "c" + Date.now(), nome, email, emoji: $("#n-emoji").value,
-        meta: { peso: num($("#n-peso").value), calorias: num($("#n-cal").value), gordura: num($("#n-gord").value) },
-        refeicoes: [...REFS_PADRAO], planos: {}, observacoes: [], progresso: [], relatorios: [], marcas: {}
-      });
-      salvar(); toast("Cliente adicionado."); render();
+      await fazer("salvarCliente", {
+        nome, email, emoji: $("#n-emoji").value,
+        meta: { peso: num($("#n-peso").value), calorias: num($("#n-cal").value), gordura: num($("#n-gord").value) }
+      }, "Cliente adicionado.");
     },
 
-    excluirCliente(el) {
-      const c = db.clientes.find(x => x.id === el.dataset.id);
-      if (!c || !confirm(`Excluir ${c.nome} e todo o histórico? Não dá para desfazer.`)) return;
-      db.clientes = db.clientes.filter(x => x.id !== c.id);
-      salvar(); ui.aba = "clientes"; render();
+    async excluirCliente() {
+      const c = cli(); if (!c) return;
+      if (!confirm(`Excluir ${c.nome} e todo o histórico? Não dá para desfazer.`)) return;
+      ui.aba = "clientes";
+      await fazer("excluirCliente", { clienteId: c.id }, "Cliente excluído.");
     },
 
     // Dieta
-    addRef() {
+    async addRef() {
       const c = cli(); const n = $("#nova-ref").value.trim();
       if (!n) return toast("Digite o nome da refeição.");
       if (c.refeicoes.includes(n)) return toast("Esta refeição já existe.");
-      c.refeicoes.push(n); ensurePlano(c, n); ui.refSel = n; salvar(); render();
+      ui.refSel = n;
+      await fazer("salvarRefeicoes", { clienteId: c.id, refeicoes: [...c.refeicoes, n] }, "Refeição adicionada.");
     },
 
-    remRef(el) {
+    async remRef(el) {
       const c = cli(); const ref = el.dataset.ref;
       if (!confirm(`Remover "${ref}" e as opções montadas para ela?`)) return;
-      c.refeicoes = c.refeicoes.filter(r => r !== ref); delete c.planos[ref];
-      ui.refSel = null; salvar(); render();
+      ui.refSel = null;
+      await fazer("salvarRefeicoes", { clienteId: c.id, refeicoes: c.refeicoes.filter(r => r !== ref) }, "Refeição removida.");
     },
 
-    sugerir(el) {
+    async sugerir(el) {
       const c = cli(); const ref = el.dataset.ref;
       const ja = (c.planos[ref] || []).some(t => t.itens.length);
       if (ja && !confirm("Substituir as 3 opções atuais desta refeição?")) return;
       const tipos = gerarSugestoes(c, ref);
       if (!tipos) return toast("Cadastre alimentos antes de sugerir.");
-      c.planos[ref] = tipos; salvar(); toast("3 opções geradas."); render();
+      await fazer("salvarPlano", { clienteId: c.id, refeicao: ref, tipos }, "3 opções geradas.");
     },
 
-    addItem(el) {
+    async addItem(el) {
       const c = cli(); const ref = el.dataset.ref; const i = +el.dataset.i;
       const id = $("#add-" + i).value;
       if (!id) return toast("Cadastre alimentos primeiro.");
-      ensurePlano(c, ref); c.planos[ref][i].itens.push({ id, g: 100 }); salvar(); render();
+      c.planos[ref][i].itens.push({ id, g: 100 });
+      await fazer("salvarPlano", { clienteId: c.id, refeicao: ref, tipos: c.planos[ref] });
     },
 
-    remItem(el) {
-      const c = cli(); c.planos[el.dataset.ref][+el.dataset.i].itens.splice(+el.dataset.j, 1);
-      salvar(); render();
+    async remItem(el) {
+      const c = cli();
+      c.planos[el.dataset.ref][+el.dataset.i].itens.splice(+el.dataset.j, 1);
+      await fazer("salvarPlano", { clienteId: c.id, refeicao: el.dataset.ref, tipos: c.planos[el.dataset.ref] });
     },
 
     // Progresso e observações
-    salvarProgresso() {
+    async salvarProgresso() {
       const c = cli(); const v = id => num($(id).value);
       if (!v("#p-peso")) return toast("Informe o peso.");
-      c.progresso.push({ data: $("#p-data").value || hojeISO(), peso: v("#p-peso"), cintura: v("#p-cint"), quadril: v("#p-quad"), calorias: v("#p-cal"), gordura: v("#p-gord") });
-      salvar(); toast("Registro salvo."); render();
+      await fazer("salvarProgresso", {
+        clienteId: c.id, data: $("#p-data").value || hojeISO(), peso: v("#p-peso"),
+        cintura: v("#p-cint"), quadril: v("#p-quad"), calorias: v("#p-cal"), gordura: v("#p-gord")
+      }, "Registro salvo.");
     },
 
-    salvarObs() {
+    async salvarObs() {
       const texto = $("#o-texto").value.trim();
       if (!texto) return toast("Escreva a observação.");
-      cli().observacoes.push({ data: hojeISO(), texto }); salvar(); render();
+      await fazer("salvarObs", { clienteId: cli().id, texto }, "Observação salva.");
     },
 
-    excluirObs(el) {
+    async excluirObs(el) {
       if (!confirm("Excluir esta observação?")) return;
-      cli().observacoes.splice(+el.dataset.i, 1); salvar(); render();
+      await fazer("excluirObs", { id: el.dataset.id }, "Observação excluída.");
     },
 
     // Alimentos
-    salvarAlimento() {
+    async salvarAlimento() {
       const nome = $("#al-nome").value.trim();
       if (!nome) return toast("Informe o nome do alimento.");
-      const campos = { nome, categoria: $("#al-cat").value, kcal: num($("#al-kcal").value), prot: num($("#al-prot").value), carb: num($("#al-carb").value), gord: num($("#al-gord").value) };
-      if (ui.editAlimento) { Object.assign(food(ui.editAlimento), campos); toast("Alimento atualizado."); }
-      else { db.alimentos.push({ id: "n" + Date.now(), origem: "nutri", ...campos }); toast("Alimento adicionado."); }
-      ui.editAlimento = null; salvar(); render();
+      const id = ui.editAlimento;
+      ui.editAlimento = null;
+      await fazer("salvarAlimento", {
+        id, nome, categoria: $("#al-cat").value,
+        kcal: num($("#al-kcal").value), prot: num($("#al-prot").value),
+        carb: num($("#al-carb").value), gord: num($("#al-gord").value)
+      }, id ? "Alimento atualizado." : "Alimento adicionado.");
     },
 
     editarAlimento(el) { ui.editAlimento = el.dataset.id; render(); window.scrollTo(0, 0); },
     cancelarEdicao() { ui.editAlimento = null; render(); },
 
-    excluirAlimento(el) {
+    async excluirAlimento(el) {
       const f = food(el.dataset.id); if (!f) return;
       if (!confirm(`Excluir "${f.nome}"? Ele será removido das dietas que o usam.`)) return;
-      db.alimentos = db.alimentos.filter(a => a.id !== f.id);
-      db.clientes.forEach(c => Object.values(c.planos).forEach(opts => opts.forEach(t => { t.itens = t.itens.filter(it => it.id !== f.id); })));
-      salvar(); render();
+      await fazer("excluirAlimento", { id: f.id }, "Alimento excluído.");
     },
 
     // Cliente
-    marcar(el) {
-      const c = cli(); const d = hojeISO();
-      c.marcas = c.marcas || {}; c.marcas[d] = c.marcas[d] || {};
-      c.marcas[d][el.dataset.ref] = +el.dataset.i;
-      salvar(); render();
+    async marcar(el) {
+      const c = cli();
+      await fazer("marcar", { clienteId: c.id, data: hojeISO(), ref: el.dataset.ref, i: +el.dataset.i });
     },
 
-    enviar() {
+    async enviar() {
       const c = cli(); const d = hojeISO();
-      const marcas = (c.marcas || {})[d] || {};
-      if (!Object.keys(marcas).length) return toast("Marque ao menos uma refeição antes de enviar.");
-      const snap = {};
-      Object.entries(marcas).forEach(([ref, i]) => { const t = (c.planos[ref] || [])[i]; if (t) snap[ref] = JSON.parse(JSON.stringify(t)); });
-      c.relatorios = c.relatorios.filter(r => r.data !== d);
-      c.relatorios.push({ data: d, enviadoEm: hora(), escolhas: { ...marcas }, snap });
-      salvar(); toast("Relatório enviado para a nutricionista."); render();
+      if (!Object.keys(c.marcas[d] || {}).length) return toast("Marque ao menos uma refeição antes de enviar.");
+      await fazer("enviarRelatorio", { clienteId: c.id, data: d }, "Relatório enviado para a nutricionista.");
     }
   };
 
   const chg = {
     ref: el => { ui.refSel = el.value; render(); },
-    qtd: el => {
-      const c = cli(); const t = c.planos[el.dataset.ref][+el.dataset.i];
-      t.itens[+el.dataset.j].g = Math.max(0, num(el.value));
-      salvar(); render();
+    async qtd(el) {
+      const c = cli(); const ref = el.dataset.ref;
+      c.planos[ref][+el.dataset.i].itens[+el.dataset.j].g = Math.max(0, num(el.value));
+      await fazer("salvarPlano", { clienteId: c.id, refeicao: ref, tipos: c.planos[ref] });
     }
   };
 
@@ -704,14 +649,12 @@ td.neg{color:var(--red);font-weight:600}
   });
   $("#btn-sair").addEventListener("click", sair);
 
-  // Google: inicializa quando o script carregar
   window.addEventListener("load", () => {
     if (!window.google || GOOGLE_CLIENT_ID.startsWith("SEU_")) return;
     google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential });
     ui.gisPronto = true; render();
   });
 
-  // PWA: instalar e service worker
   let promptInstalar = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInstalar = e; $("#btn-instalar").hidden = false; });
   $("#btn-instalar").addEventListener("click", async () => {
@@ -720,7 +663,10 @@ td.neg{color:var(--red);font-weight:600}
   });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 
+  // Início: restaura a sessão, se existir, e carrega os dados da API
+  restaurarSessao();
   render();
+  if (ui.papel === "carregando") entrarNoApp();
 </script>
 </body>
 </html>
