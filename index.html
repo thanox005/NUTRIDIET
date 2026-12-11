@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F7A55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NUTRIDIET">
+<title>NUTRIDIET</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--paper:#F6F3EC;--card:#fff;--ink:#1E2A24;--muted:#6B776F;--line:#E2DDD2;--green:#2F7A55;--green-soft:#DCEDE3;--amber:#B7791F;--red:#A23B3B;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.45}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:640px;margin:0 auto;padding:16px 16px 8px}
+h1{font-family:Georgia,serif;font-size:1.5rem;margin:0;letter-spacing:.5px}
+h2{font-size:1.15rem;margin:0 0 6px}
+h3{font-size:1rem;margin:0 0 10px}
+main{max-width:640px;margin:0 auto;padding:0 16px 48px}
+.muted{color:var(--muted);font-size:.88rem;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.full{width:100%}
+.mt{margin-top:12px}
+.emoji{font-size:1.5rem}
+button{font:inherit;font-size:.95rem;border:0;border-radius:10px;padding:12px 16px;min-height:44px;background:var(--ink);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.danger{background:var(--red)}
+button.xs{min-height:32px;padding:4px 10px;font-size:.85rem}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+button:disabled{opacity:.5}
+input,select,textarea{width:100%;font:inherit;padding:12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:10px;color:var(--ink)}
+input.g{width:84px;min-height:36px;padding:6px;margin:0;text-align:right}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs{display:flex;gap:6px;margin:8px 0 14px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:90px}
+.tabs button.off{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.linha{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);margin-bottom:12px}
+.badge{font-size:.8rem;padding:3px 10px;border-radius:999px;background:#F1EBDD;color:var(--amber);white-space:nowrap}
+.badge.ok{background:var(--green-soft);color:var(--green)}
+.item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.item span{font-size:.95rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500}
+td.pos{color:var(--green);font-weight:600}
+td.neg{color:var(--red);font-weight:600}
+.rel-resumo{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:.88rem}
+.rel-resumo span{background:#F1EBDD;border-radius:8px;padding:4px 8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;z-index:10}
+.toast.show{opacity:1}
+.tipos-row{display:flex;gap:10px;justify-content:space-between}
+.tipo-col{flex:1;text-align:center;min-width:0}
+.circ{width:84px;height:84px;margin:0 auto 6px;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;padding:0;position:relative;overflow:hidden;transition:background-color .35s,border-color .35s,color .35s,transform .2s}
+.circ:active{transform:scale(.96)}
+.circ-num{font-size:1.3rem;font-weight:600}
+.circ-check{display:none;font-size:2.2rem;line-height:1}
+.circ.sel{background:var(--green);border-color:var(--green);color:#fff}
+.circ.sel .circ-num{display:none}
+.circ.sel .circ-check{display:block;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+.circ.dim{background:#E6E4DF;border-color:#D6D3CB;color:#A3A8A4}
+.tipo-desc{font-size:.8rem;color:var(--muted)}
+.detalhes{margin-top:12px;font-size:.88rem}
+.det{padding:6px 0;border-top:1px solid var(--line)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.circ,.circ-check{animation:none!important;transition:none!important}}
+#g-btn{display:flex;justify-content:center;margin:12px 0 4px}
+.aviso{background:#FBF1DE;color:#7A5314;border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:10px}
+.rodape{text-align:center;color:var(--muted);font-size:.75rem;margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>NUTRIDIET</h1>
+  <div class="row" style="gap:6px">
+    <button class="ghost" id="btn-instalar" hidden>Instalar app</button>
+    <button class="ghost" id="btn-sair" hidden>Sair</button>
+  </div>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== CONSTANTES (conferir antes de publicar) =====
+  const GOOGLE_CLIENT_ID = "SEU_CLIENT_ID_AQUI.apps.googleusercontent.com";
+  const API_URL = "https://script.google.com/macros/s/SEU_ID_AQUI/exec"; // reservado para a próxima etapa (integração)
+  const NUTRI_EMAILS = ["seuemail@gmail.com"]; // contas de nutricionista (minúsculas)
+  // ===================================================
+</script>
+
+<script>
+  const KEY = "nutridiet_v1";
+  const REFS_PADRAO = ["Café da manhã", "Lanche da manhã", "Almoço", "Lanche da tarde", "Jantar", "Ceia"];
+  const PCT = { "Café da manhã": 25, "Lanche da manhã": 10, "Almoço": 30, "Lanche da tarde": 10, "Jantar": 25, "Ceia": 5 };
+  const CATS = { carboidrato: "Carboidrato", proteina: "Proteína", fruta: "Fruta", laticinio: "Laticínio", gordura: "Gordura", vegetal: "Vegetal", outro: "Outro" };
+  const ORIGEM = { base: "Base", profit: "PROFIT", nutri: "Meu" };
+  const SEED = [
+    ["Arroz cozido", "carboidrato", 128, 2.5, 28.1, 0.2], ["Feijão cozido", "carboidrato", 76, 4.8, 13.6, 0.5],
+    ["Pão integral", "carboidrato", 253, 9.4, 49, 3.5], ["Aveia em flocos", "carboidrato", 389, 16.9, 66.3, 6.9],
+    ["Batata-doce cozida", "carboidrato", 86, 1.6, 20.1, 0.1], ["Frango grelhado", "proteina", 159, 32, 0, 2.5],
+    ["Ovo cozido", "proteina", 155, 13, 1.1, 11], ["Whey protein", "proteina", 400, 80, 8, 6],
+    ["Banana", "fruta", 89, 1.1, 22.8, 0.3], ["Mamão", "fruta", 40, 0.5, 10.8, 0.1],
+    ["Iogurte natural", "laticinio", 61, 3.5, 4.7, 3.3], ["Queijo branco", "laticinio", 264, 15, 3, 21],
+    ["Brócolis cozido", "vegetal", 35, 2.4, 7.2, 0.4], ["Azeite de oliva", "gordura", 884, 0, 0, 100]
+  ];
+
+  // ===== UTIL =====
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pad = n => String(n).padStart(2, "0");
+  const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const hora = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const fmtData = iso => iso.split("-").reverse().join("/");
+  const num = v => Number(v) || 0;
+  const r1 = n => Math.round(n * 10) / 10;
+  const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); };
+
+  // ===== DADOS (local por enquanto; trocar por API na próxima etapa) =====
+  function carregar() {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.alimentos)) return s; } catch (e) {}
+    return {
+      alimentos: SEED.map((a, i) => ({ id: "b" + i, nome: a[0], categoria: a[1], kcal: a[2], prot: a[3], carb: a[4], gord: a[5], origem: "base" })),
+      clientes: []
+    };
+  }
+  let db = carregar();
+  const salvar = () => localStorage.setItem(KEY, JSON.stringify(db));
+  const food = id => db.alimentos.find(a => a.id === id);
+  const cli = () => db.clientes.find(c => c.id === ui.clienteId);
+
+  function totais(t) {
+    return t.itens.reduce((acc, it) => {
+      const f = food(it.id); if (!f) return acc;
+      const k = it.g / 100;
+      acc.kcal += f.kcal * k; acc.prot += f.prot * k; acc.carb += f.carb * k; acc.gord += f.gord * k;
+      return acc;
+    }, { kcal: 0, prot: 0, carb: 0, gord: 0 });
+  }
+  const descreveTipo = t => t.itens.map(it => { const f = food(it.id); return f ? `${f.nome} ${it.g} g` : null; }).filter(Boolean).join(" + ");
+  const ensurePlano = (c, ref) => { if (!c.planos[ref]) c.planos[ref] = [{ itens: [] }, { itens: [] }, { itens: [] }]; };
+
+  // ===== SESSÃO =====
+  let ui = { email: sessionStorage.getItem("nd_email"), aba: "hoje", sub: "dieta", clienteId: null, refSel: null, editAlimento: null, busca: "", gisPronto: false };
+
+  function papelDe(email) {
+    if (!email) return null;
+    if (NUTRI_EMAILS.map(e => e.toLowerCase()).includes(email)) return "nutri";
+    const c = db.clientes.find(x => x.email === email);
+    if (c) { ui.clienteId = c.id; return "cliente"; }
+    return null;
+  }
+
+  // Login Google: aqui só lemos o perfil. A validação real do token deve ser feita no servidor (próxima etapa).
+  function onGoogleCredential(resp) {
+    const b64 = resp.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const p = JSON.parse(new TextDecoder().decode(bytes));
+    if (!p.email_verified) return toast("E-mail Google não verificado.");
+    ui.email = p.email.toLowerCase();
+    sessionStorage.setItem("nd_email", ui.email);
+    render();
+  }
+
+  function sair() {
+    sessionStorage.removeItem("nd_email");
+    ui = { ...ui, email: null, clienteId: null, aba: "hoje", sub: "dieta", editAlimento: null };
+    if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
+    render();
+  }
+
+  // ===== RENDER =====
+  function render() {
+    const papel = papelDe(ui.email);
+    $("#btn-sair").hidden = !ui.email;
+    if (!ui.email) $("#app").innerHTML = telaLogin();
+    else if (papel === "nutri") $("#app").innerHTML = telaNutri();
+    else if (papel === "cliente") $("#app").innerHTML = telaCliente();
+    else $("#app").innerHTML = semAcesso();
+    if (!ui.email && ui.gisPronto) {
+      google.accounts.id.renderButton($("#g-btn"), { theme: "outline", size: "large", locale: "pt-BR", width: 280, text: "signin_with" });
+    }
+  }
+
+  const tabs = (lista, ativa, act) => `<div class="tabs">${lista.map(([k, l]) => `<button class="${k === ativa ? "" : "off"}" data-act="${act}" data-v="${k}">${l}</button>`).join("")}</div>`;
+
+  function telaLogin() {
+    const configurado = !GOOGLE_CLIENT_ID.startsWith("SEU_");
+    return `<section class="card">
+      <h2>Entrar</h2>
+      <p class="muted">Use sua conta Google. Nutricionistas e clientes cadastrados entram por aqui.</p>
+      <div id="g-btn"></div>
+      ${configurado ? "" : `<div class="aviso">Configure GOOGLE_CLIENT_ID no index.html para ativar o login.</div>`}
+    </section>
+    <p class="rodape">NUTRIDIET · v1</p>`;
+  }
+
+  function semAcesso() {
+    return `<section class="card"><h2>Sem acesso</h2>
+      <p class="muted">Este e-mail não está cadastrado. Peça à sua nutricionista para liberar o acesso.</p>
+      <button class="ghost" data-act="sair">Trocar de conta</button></section>`;
+  }
+
+  // ===== NUTRICIONISTA =====
+  function telaNutri() {
+    const topo = tabs([["hoje", "Hoje"], ["clientes", "Clientes"], ["alimentos", "Alimentos"]], ui.aba === "cliente" ? "clientes" : ui.aba, "aba");
+    let corpo;
+    if (ui.aba === "hoje") corpo = abaHoje();
+    else if (ui.aba === "alimentos") corpo = abaAlimentos();
+    else if (ui.aba === "cliente") corpo = abaCliente();
+    else corpo = abaClientes();
+    return topo + corpo + `<p class="rodape">NUTRIDIET · v1</p>`;
+  }
+
+  function abaHoje() {
+    if (!db.clientes.length) return `<p class="muted">Nenhum cliente ainda. Adicione em Clientes.</p>`;
+    const d = hojeISO();
+    return `<h2>Relatórios de hoje</h2><p class="muted">${fmtData(d)}</p>` + db.clientes.map(c => {
+      const r = c.relatorios.find(x => x.data === d);
+      return `<button class="linha" data-act="abrirCliente" data-id="${c.id}">
+        <span class="emoji">${esc(c.emoji)}</span><strong class="grow">${esc(c.nome)}</strong>
+        ${r ? `<span class="badge ok">Enviado ${esc(r.enviadoEm)}</span>` : `<span class="badge">Pendente</span>`}</button>`;
+    }).join("");
+  }
+
+  function abaClientes() {
+    const lista = db.clientes.map(c => `
+      <div class="card row">
+        <div><strong>${esc(c.emoji)} ${esc(c.nome)}</strong><br>
+        <small class="muted">Meta: ${c.meta.calorias} kcal · ${c.meta.peso} kg · ${c.meta.gordura}% gordura</small></div>
+        <button class="ghost" data-act="abrirCliente" data-id="${c.id}">Abrir</button>
+      </div>`).join("") || `<p class="muted">Nenhum cliente ainda.</p>`;
+    const emojis = ["💪", "🥗", "🏃", "🧘", "🚴", "🍎", "🌿", "⭐"].map(e => `<option>${e}</option>`).join("");
+    return `<h2>Clientes</h2>${lista}
+      <div class="card mt"><h2>Adicionar cliente</h2>
+        <label for="n-nome">Nome</label><input id="n-nome">
+        <label for="n-email">E-mail Google do cliente</label><input id="n-email" type="email" autocomplete="off">
+        <label for="n-emoji">Emoji</label><select id="n-emoji">${emojis}</select>
+        <div class="grid2">
+          <div><label for="n-peso">Meta peso (kg)</label><input id="n-peso" type="number" step="0.1" inputmode="decimal"></div>
+          <div><label for="n-cal">Meta kcal/dia</label><input id="n-cal" type="number" inputmode="numeric"></div>
+        </div>
+        <label for="n-gord">Meta gordura (%)</label><input id="n-gord" type="number" step="0.1" inputmode="decimal">
+        <button class="full" data-act="salvarCliente">Adicionar cliente</button>
+      </div>`;
+  }
+
+  function abaCliente() {
+    const c = cli();
+    if (!c) { ui.aba = "clientes"; return abaClientes(); }
+    const conteudo = { dieta: subDieta, progresso: subProgresso, obs: subObs, rel: subRel }[ui.sub](c);
+    return `<button class="ghost" data-act="aba" data-v="clientes">← Clientes</button>
+      <h2 class="mt">${esc(c.emoji)} ${esc(c.nome)}</h2>
+      <p class="muted">${esc(c.email)}</p>
+      ${tabs([["dieta", "Dieta"], ["progresso", "Progresso"], ["obs", "Observações"], ["rel", "Relatórios"]], ui.sub, "sub")}
+      ${conteudo}
+      <div class="card mt"><button class="danger" data-act="excluirCliente" data-id="${c.id}">Excluir cliente</button></div>`;
+  }
+
+  // -- Dieta --
+  function subDieta(c) {
+    if (!c.refeicoes.includes(ui.refSel)) ui.refSel = c.refeicoes[0];
+    const ref = ui.refSel;
+    ensurePlano(c, ref);
+    const opcoes = c.refeicoes.map(r => `<option value="${esc(r)}" ${r === ref ? "selected" : ""}>${esc(r)}</option>`).join("");
+    const tipos = c.planos[ref].map((t, i) => cardTipo(t, i, ref)).join("");
+    return `
+      <div class="card">
+        <label for="sel-ref">Refeição</label>
+        <select id="sel-ref" data-chg="ref">${opcoes}</select>
+        <div class="row"><input id="nova-ref" placeholder="Nova refeição (ex.: Pós-treino)" class="grow" style="margin:0"><button class="ghost" data-act="addRef">Adicionar</button></div>
+        ${c.refeicoes.length > 1 ? `<button class="ghost full mt" data-act="remRef" data-ref="${esc(ref)}">Remover "${esc(ref)}" deste cliente</button>` : ""}
+      </div>
+      <button class="full" data-act="sugerir" data-ref="${esc(ref)}">✨ Sugerir 3 opções com os alimentos</button>
+      <p class="muted mt">Você pode ajustar as quantidades ou trocar alimentos depois.</p>
+      ${tipos}`;
+  }
+
+  function cardTipo(t, i, ref) {
+    const tot = totais(t);
+    const itens = t.itens.map((it, j) => {
+      const f = food(it.id); if (!f) return "";
+      return `<div class="item"><span class="grow">${esc(f.nome)}</span>
+        <input type="number" min="0" step="5" inputmode="numeric" class="g" value="${it.g}" data-chg="qtd" data-ref="${esc(ref)}" data-i="${i}" data-j="${j}" aria-label="gramas de ${esc(f.nome)}">
+        <span class="muted">g</span>
+        <button class="ghost xs" data-act="remItem" data-ref="${esc(ref)}" data-i="${i}" data-j="${j}" aria-label="remover">✕</button></div>`;
+    }).join("") || `<small class="muted">Sem alimentos nesta opção.</small>`;
+    const opts = db.alimentos.map(a => `<option value="${a.id}">${esc(a.nome)} (${a.kcal} kcal/100 g)</option>`).join("");
+    return `<div class="card">
+      <div class="row"><strong>Opção ${i + 1}</strong>
+        <span class="badge">${Math.round(tot.kcal)} kcal · P ${r1(tot.prot)} · C ${r1(tot.carb)} · G ${r1(tot.gord)}</span></div>
+      ${itens}
+      <div class="row mt"><select id="add-${i}" class="grow" style="margin:0" aria-label="alimento">${opts}</select>
+        <button class="ghost" data-act="addItem" data-ref="${esc(ref)}" data-i="${i}">+ Adicionar</button></div>
+    </div>`;
+  }
+
+  function gerarSugestoes(c, ref) {
+    if (!db.alimentos.length) return null;
+    const alvo = (c.meta.calorias || 2000) * (PCT[ref] ?? 10) / 100;
+    const ordem = ["carboidrato", "proteina", "fruta", "laticinio", "vegetal"];
+    return [0, 1, 2].map(k => {
+      const escolhidos = ordem.map(cat => {
+        const l = db.alimentos.filter(a => a.categoria === cat);
+        return l.length ? l[k % l.length] : null;
+      }).filter(Boolean);
+      if (!escolhidos.length) return { itens: [] };
+      const porItem = alvo / escolhidos.length;
+      return { itens: escolhidos.map(f => ({ id: f.id, g: Math.max(10, Math.round(porItem / (f.kcal / 100) / 5) * 5) })) };
+    });
+  }
+
+  // -- Progresso --
+  function subProgresso(c) {
+    const h = [...c.progresso].sort((a, b) => a.data.localeCompare(b.data));
+    const ini = h[0], at = h[h.length - 1];
+    const medidas = [["peso", "Peso (kg)", "peso"], ["cintura", "Cintura (cm)"], ["quadril", "Quadril (cm)"], ["calorias", "Calorias (kcal)", "calorias"], ["gordura", "Gordura (%)", "gordura"]];
+    let tabela = `<small class="muted">Nenhum registro ainda.</small>`;
+    if (at) {
+      tabela = `<table><tr><th>Medida</th><th>Início</th><th>Atual</th><th>Meta</th><th>Dist.</th></tr>` + medidas.map(([k, l, mk]) => {
+        const meta = mk ? c.meta[mk] : null;
+        if (!meta) return `<tr><td>${l}</td><td>${ini[k]}</td><td>${at[k]}</td><td>–</td><td>–</td></tr>`;
+        const dAtual = Math.abs(at[k] - meta), dIni = Math.abs(ini[k] - meta);
+        const cls = dAtual === dIni ? "" : dAtual < dIni ? "pos" : "neg";
+        return `<tr><td>${l}</td><td>${ini[k]}</td><td>${at[k]}</td><td>${meta}</td><td class="${cls}">${r1(at[k] - meta)}</td></tr>`;
+      }).join("") + `</table><small class="muted">Verde: mais perto da meta que no início. Vermelho: mais longe.</small>`;
+    }
+    return `<div class="card"><h2>Comparativo</h2><p class="muted">${h.length} registro(s)</p>${tabela}</div>
+      <div class="card"><h2>Novo registro</h2>
+        <label for="p-data">Data</label><input id="p-data" type="date" value="${hojeISO()}">
+        <div class="grid2">
+          <div><label for="p-peso">Peso (kg)</label><input id="p-peso" type="number" step="0.1" inputmode="decimal"></div>
+          <div><label for="p-gord">Gordura (%)</label><input id="p-gord" type="number" step="0.1" inputmode="decimal"></div>
+          <div><label for="p-cint">Cintura (cm)</label><input id="p-cint" type="number" step="0.1" inputmode="decimal"></div>
+          <div><label for="p-quad">Quadril (cm)</label><input id="p-quad" type="number" step="0.1" inputmode="decimal"></div>
+          <div><label for="p-cal">Calorias (kcal)</label><input id="p-cal" type="number" inputmode="numeric"></div>
+        </div>
+        <button class="full" data-act="salvarProgresso">Salvar registro</button>
+      </div>`;
+  }
+
+  // -- Observações --
+  function subObs(c) {
+    const lista = [...c.observacoes].map((o, i) => ({ ...o, i })).reverse().map(o =>
+      `<div class="card"><div class="row"><small class="muted">${fmtData(o.data)}</small>
+        <button class="ghost xs" data-act="excluirObs" data-i="${o.i}">Excluir</button></div>
+        <p style="margin:6px 0 0">${esc(o.texto)}</p></div>`).join("") || `<small class="muted">Sem observações.</small>`;
+    return `<div class="card"><label for="o-texto">Nova observação</label>
+      <textarea id="o-texto" placeholder="Ex.: ajustar carboidrato do jantar."></textarea>
+      <button class="full" data-act="salvarObs">Salvar observação</button></div>${lista}`;
+  }
+
+  // -- Relatórios (usa o snapshot salvo no envio) --
+  function subRel(c) {
+    if (!c.relatorios.length) return `<small class="muted">Nenhum relatório recebido.</small>`;
+    return [...c.relatorios].reverse().map(r => {
+      const refs = c.refeicoes;
+      const marc = refs.filter(x => r.escolhas[x] !== undefined);
+      const pct = refs.length ? Math.round(marc.length / refs.length * 100) : 0;
+      let kcal = 0;
+      const linhas = refs.map(ref => {
+        const i = r.escolhas[ref];
+        if (i === undefined) return `<tr><td>${esc(ref)}</td><td colspan="2" class="muted">Não marcada</td></tr>`;
+        const t = r.snap[ref];
+        if (t) kcal += totais(t).kcal;
+        return `<tr><td>${esc(ref)}</td><td>Opção ${i + 1}</td><td>${t ? esc(descreveTipo(t)) : "—"}</td></tr>`;
+      }).join("");
+      return `<div class="card">
+        <div class="row"><strong>${fmtData(r.data)}</strong><small class="muted">recebido ${esc(r.enviadoEm)}</small></div>
+        <div class="rel-resumo"><span>${marc.length} de ${refs.length} refeições</span><span>Adesão ${pct}%</span><span>${Math.round(kcal)} kcal</span></div>
+        <table>${linhas}</table></div>`;
+    }).join("");
+  }
+
+  // -- Alimentos --
+  function abaAlimentos() {
+    const f = ui.editAlimento ? food(ui.editAlimento) : null;
+    const v = k => f ? esc(f[k]) : "";
+    const cats = Object.entries(CATS).map(([k, l]) => `<option value="${k}" ${f && f.categoria === k ? "selected" : ""}>${l}</option>`).join("");
+    return `<div class="card"><h2>${f ? "Editar alimento" : "Novo alimento"}</h2>
+        <label for="al-nome">Nome</label><input id="al-nome" value="${v("nome")}">
+        <label for="al-cat">Categoria</label><select id="al-cat">${cats}</select>
+        <div class="grid2">
+          <div><label for="al-kcal">kcal / 100 g</label><input id="al-kcal" type="number" step="0.1" inputmode="decimal" value="${f ? f.kcal : ""}"></div>
+          <div><label for="al-prot">Proteína / 100 g</label><input id="al-prot" type="number" step="0.1" inputmode="decimal" value="${f ? f.prot : ""}"></div>
+          <div><label for="al-carb">Carboidrato / 100 g</label><input id="al-carb" type="number" step="0.1" inputmode="decimal" value="${f ? f.carb : ""}"></div>
+          <div><label for="al-gord">Gordura / 100 g</label><input id="al-gord" type="number" step="0.1" inputmode="decimal" value="${f ? f.gord : ""}"></div>
+        </div>
+        <div class="row mt">
+          ${f ? `<button class="ghost" data-act="cancelarEdicao">Cancelar</button>` : ""}
+          <button class="grow" data-act="salvarAlimento">${f ? "Salvar alterações" : "Adicionar alimento"}</button>
+        </div></div>
+      <input id="busca" data-inp="busca" placeholder="Buscar alimento" value="${esc(ui.busca)}" aria-label="buscar alimento">
+      <div id="lista-alimentos">${listaAlimentos()}</div>`;
+  }
+
+  function listaAlimentos() {
+    const q = ui.busca.trim().toLowerCase();
+    const l = db.alimentos.filter(a => !q || a.nome.toLowerCase().includes(q));
+    if (!l.length) return `<p class="muted">Nenhum alimento encontrado.</p>`;
+    return l.map(a => `<div class="card row">
+        <div class="grow"><strong>${esc(a.nome)}</strong> <span class="badge">${ORIGEM[a.origem] || a.origem}</span><br>
+        <small class="muted">${a.kcal} kcal · P ${a.prot} · C ${a.carb} · G ${a.gord} (por 100 g) · ${CATS[a.categoria] || ""}</small></div>
+        ${a.origem === "base" ? "" : `<button class="ghost xs" data-act="editarAlimento" data-id="${a.id}">Editar</button>
+        <button class="ghost xs" data-act="excluirAlimento" data-id="${a.id}">Excluir</button>`}
+      </div>`).join("");
+  }
+
+  // ===== CLIENTE =====
+  function telaCliente() {
+    const c = cli();
+    const d = hojeISO();
+    const refs = c.refeicoes;
+    const marcas = (c.marcas || {})[d] || {};
+    const feitas = refs.filter(r => marcas[r] !== undefined).length;
+
+    const blocos = refs.map(ref => {
+      const plano = c.planos[ref];
+      if (!plano) return "";
+      const circ = plano.map((t, i) => {
+        const sel = marcas[ref];
+        const estado = sel === undefined ? "" : sel === i ? " sel" : " dim";
+        return `<div class="tipo-col">
+          <button class="circ${estado}" role="radio" aria-checked="${sel === i}" aria-label="${esc(ref)}, opção ${i + 1}" data-act="marcar" data-ref="${esc(ref)}" data-i="${i}">
+            <span class="circ-num">${i + 1}</span><span class="circ-check">✓</span></button>
+          <span class="tipo-desc"><b>Opção ${i + 1}</b><br>${Math.round(totais(t).kcal)} kcal</span></div>`;
+      }).join("");
+      const det = plano.map((t, i) => `<div class="det"><b>Opção ${i + 1}:</b> ${esc(descreveTipo(t)) || "—"}</div>`).join("");
+      return `<div class="card"><h3>${esc(ref)}</h3><div class="tipos-row">${circ}</div><div class="detalhes">${det}</div></div>`;
+    }).join("");
+
+    const envios = [...c.relatorios].reverse().slice(0, 5).map(r =>
+      `<small class="muted">${fmtData(r.data)} · enviado às ${esc(r.enviadoEm)}</small><br>`).join("");
+
+    return `
+      <div class="card row"><span class="emoji">${esc(c.emoji)}</span>
+        <div class="grow"><strong>${esc(c.nome)}</strong><br>
+        <small class="muted">Meta: ${c.meta.calorias} kcal · ${c.meta.peso} kg</small></div></div>
+      <div class="row mt"><h2 style="margin:0">Hoje</h2>
+        <span class="badge ${feitas && feitas === refs.length ? "ok" : ""}">${feitas} de ${refs.length} marcadas</span></div>
+      <p class="muted">Toque no número da opção que você comeu em cada refeição.</p>
+      ${blocos || `<div class="card"><small class="muted">Sua nutricionista ainda não montou as refeições.</small></div>`}
+      <button class="full" data-act="enviar">📨 Enviar relatório para a nutricionista</button>
+      <h2 class="mt">Seus envios</h2>
+      <div class="card">${envios || `<small class="muted">Nenhum envio ainda.</small>`}</div>`;
+  }
+
+  // ===== AÇÕES =====
+  const acoes = {
+    sair: () => sair(),
+    aba: el => { ui.aba = el.dataset.v; ui.busca = ""; ui.editAlimento = null; render(); },
+    sub: el => { ui.sub = el.dataset.v; render(); },
+    abrirCliente: el => { ui.clienteId = el.dataset.id; ui.aba = "cliente"; ui.sub = "dieta"; ui.refSel = null; render(); },
+
+    salvarCliente() {
+      const nome = $("#n-nome").value.trim();
+      const email = $("#n-email").value.trim().toLowerCase();
+      if (!nome || !email) return toast("Informe nome e e-mail.");
+      if (!/^\S+@\S+\.\S+$/.test(email)) return toast("E-mail inválido.");
+      if (NUTRI_EMAILS.includes(email) || db.clientes.some(c => c.email === email)) return toast("Este e-mail já está cadastrado.");
+      db.clientes.push({
+        id: "c" + Date.now(), nome, email, emoji: $("#n-emoji").value,
+        meta: { peso: num($("#n-peso").value), calorias: num($("#n-cal").value), gordura: num($("#n-gord").value) },
+        refeicoes: [...REFS_PADRAO], planos: {}, observacoes: [], progresso: [], relatorios: [], marcas: {}
+      });
+      salvar(); toast("Cliente adicionado."); render();
+    },
+
+    excluirCliente(el) {
+      const c = db.clientes.find(x => x.id === el.dataset.id);
+      if (!c || !confirm(`Excluir ${c.nome} e todo o histórico? Não dá para desfazer.`)) return;
+      db.clientes = db.clientes.filter(x => x.id !== c.id);
+      salvar(); ui.aba = "clientes"; render();
+    },
+
+    // Dieta
+    addRef() {
+      const c = cli(); const n = $("#nova-ref").value.trim();
+      if (!n) return toast("Digite o nome da refeição.");
+      if (c.refeicoes.includes(n)) return toast("Esta refeição já existe.");
+      c.refeicoes.push(n); ensurePlano(c, n); ui.refSel = n; salvar(); render();
+    },
+
+    remRef(el) {
+      const c = cli(); const ref = el.dataset.ref;
+      if (!confirm(`Remover "${ref}" e as opções montadas para ela?`)) return;
+      c.refeicoes = c.refeicoes.filter(r => r !== ref); delete c.planos[ref];
+      ui.refSel = null; salvar(); render();
+    },
+
+    sugerir(el) {
+      const c = cli(); const ref = el.dataset.ref;
+      const ja = (c.planos[ref] || []).some(t => t.itens.length);
+      if (ja && !confirm("Substituir as 3 opções atuais desta refeição?")) return;
+      const tipos = gerarSugestoes(c, ref);
+      if (!tipos) return toast("Cadastre alimentos antes de sugerir.");
+      c.planos[ref] = tipos; salvar(); toast("3 opções geradas."); render();
+    },
+
+    addItem(el) {
+      const c = cli(); const ref = el.dataset.ref; const i = +el.dataset.i;
+      const id = $("#add-" + i).value;
+      if (!id) return toast("Cadastre alimentos primeiro.");
+      ensurePlano(c, ref); c.planos[ref][i].itens.push({ id, g: 100 }); salvar(); render();
+    },
+
+    remItem(el) {
+      const c = cli(); c.planos[el.dataset.ref][+el.dataset.i].itens.splice(+el.dataset.j, 1);
+      salvar(); render();
+    },
+
+    // Progresso e observações
+    salvarProgresso() {
+      const c = cli(); const v = id => num($(id).value);
+      if (!v("#p-peso")) return toast("Informe o peso.");
+      c.progresso.push({ data: $("#p-data").value || hojeISO(), peso: v("#p-peso"), cintura: v("#p-cint"), quadril: v("#p-quad"), calorias: v("#p-cal"), gordura: v("#p-gord") });
+      salvar(); toast("Registro salvo."); render();
+    },
+
+    salvarObs() {
+      const texto = $("#o-texto").value.trim();
+      if (!texto) return toast("Escreva a observação.");
+      cli().observacoes.push({ data: hojeISO(), texto }); salvar(); render();
+    },
+
+    excluirObs(el) {
+      if (!confirm("Excluir esta observação?")) return;
+      cli().observacoes.splice(+el.dataset.i, 1); salvar(); render();
+    },
+
+    // Alimentos
+    salvarAlimento() {
+      const nome = $("#al-nome").value.trim();
+      if (!nome) return toast("Informe o nome do alimento.");
+      const campos = { nome, categoria: $("#al-cat").value, kcal: num($("#al-kcal").value), prot: num($("#al-prot").value), carb: num($("#al-carb").value), gord: num($("#al-gord").value) };
+      if (ui.editAlimento) { Object.assign(food(ui.editAlimento), campos); toast("Alimento atualizado."); }
+      else { db.alimentos.push({ id: "n" + Date.now(), origem: "nutri", ...campos }); toast("Alimento adicionado."); }
+      ui.editAlimento = null; salvar(); render();
+    },
+
+    editarAlimento(el) { ui.editAlimento = el.dataset.id; render(); window.scrollTo(0, 0); },
+    cancelarEdicao() { ui.editAlimento = null; render(); },
+
+    excluirAlimento(el) {
+      const f = food(el.dataset.id); if (!f) return;
+      if (!confirm(`Excluir "${f.nome}"? Ele será removido das dietas que o usam.`)) return;
+      db.alimentos = db.alimentos.filter(a => a.id !== f.id);
+      db.clientes.forEach(c => Object.values(c.planos).forEach(opts => opts.forEach(t => { t.itens = t.itens.filter(it => it.id !== f.id); })));
+      salvar(); render();
+    },
+
+    // Cliente
+    marcar(el) {
+      const c = cli(); const d = hojeISO();
+      c.marcas = c.marcas || {}; c.marcas[d] = c.marcas[d] || {};
+      c.marcas[d][el.dataset.ref] = +el.dataset.i;
+      salvar(); render();
+    },
+
+    enviar() {
+      const c = cli(); const d = hojeISO();
+      const marcas = (c.marcas || {})[d] || {};
+      if (!Object.keys(marcas).length) return toast("Marque ao menos uma refeição antes de enviar.");
+      const snap = {};
+      Object.entries(marcas).forEach(([ref, i]) => { const t = (c.planos[ref] || [])[i]; if (t) snap[ref] = JSON.parse(JSON.stringify(t)); });
+      c.relatorios = c.relatorios.filter(r => r.data !== d);
+      c.relatorios.push({ data: d, enviadoEm: hora(), escolhas: { ...marcas }, snap });
+      salvar(); toast("Relatório enviado para a nutricionista."); render();
+    }
+  };
+
+  const chg = {
+    ref: el => { ui.refSel = el.value; render(); },
+    qtd: el => {
+      const c = cli(); const t = c.planos[el.dataset.ref][+el.dataset.i];
+      t.itens[+el.dataset.j].g = Math.max(0, num(el.value));
+      salvar(); render();
+    }
+  };
+
+  // ===== EVENTOS =====
+  $("#app").addEventListener("click", e => {
+    const el = e.target.closest("[data-act]");
+    if (el && acoes[el.dataset.act]) acoes[el.dataset.act](el);
+  });
+  $("#app").addEventListener("change", e => {
+    const el = e.target.closest("[data-chg]");
+    if (el && chg[el.dataset.chg]) chg[el.dataset.chg](el);
+  });
+  $("#app").addEventListener("input", e => {
+    if (e.target.dataset.inp === "busca") { ui.busca = e.target.value; $("#lista-alimentos").innerHTML = listaAlimentos(); }
+  });
+  $("#btn-sair").addEventListener("click", sair);
+
+  // Google: inicializa quando o script carregar
+  window.addEventListener("load", () => {
+    if (!window.google || GOOGLE_CLIENT_ID.startsWith("SEU_")) return;
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential });
+    ui.gisPronto = true; render();
+  });
+
+  // PWA: instalar e service worker
+  let promptInstalar = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInstalar = e; $("#btn-instalar").hidden = false; });
+  $("#btn-instalar").addEventListener("click", async () => {
+    if (!promptInstalar) return;
+    promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar = null; $("#btn-instalar").hidden = true;
+  });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+  render();
+</script>
+</body>
+</html>
