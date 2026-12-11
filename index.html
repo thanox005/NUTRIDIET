@@ -88,9 +88,9 @@ td.neg{color:var(--red);font-weight:600}
 
 <script>
   // ===== CONSTANTES (conferir antes de publicar) =====
-  const GOOGLE_CLIENT_ID = "839853980320-rj6mj6nte2ismj3tlvh0kho4q8t9lcvo.apps.googleusercontent.com";
+  const GOOGLE_CLIENT_ID = "SEU_CLIENT_ID_AQUI.apps.googleusercontent.com";
   const API_URL = "https://script.google.com/macros/s/SEU_ID_AQUI/exec"; // reservado para a próxima etapa (integração)
-const NUTRI_EMAILS = ["caiovinicios005@gmail.com", "naylachawanne00@gmail.com"]; // contas de nutricionista (minúsculas)
+  const NUTRI_EMAILS = ["seuemail@gmail.com"]; // contas de nutricionista (minúsculas)
   // ===================================================
 </script>
 
@@ -100,14 +100,117 @@ const NUTRI_EMAILS = ["caiovinicios005@gmail.com", "naylachawanne00@gmail.com"];
   const PCT = { "Café da manhã": 25, "Lanche da manhã": 10, "Almoço": 30, "Lanche da tarde": 10, "Jantar": 25, "Ceia": 5 };
   const CATS = { carboidrato: "Carboidrato", proteina: "Proteína", fruta: "Fruta", laticinio: "Laticínio", gordura: "Gordura", vegetal: "Vegetal", outro: "Outro" };
   const ORIGEM = { base: "Base", profit: "PROFIT", nutri: "Meu" };
+  // Alimentos importados do backup do PROFIT (valores por 100 g). Origem: profit.
   const SEED = [
-    ["Arroz cozido", "carboidrato", 128, 2.5, 28.1, 0.2], ["Feijão cozido", "carboidrato", 76, 4.8, 13.6, 0.5],
-    ["Pão integral", "carboidrato", 253, 9.4, 49, 3.5], ["Aveia em flocos", "carboidrato", 389, 16.9, 66.3, 6.9],
-    ["Batata-doce cozida", "carboidrato", 86, 1.6, 20.1, 0.1], ["Frango grelhado", "proteina", 159, 32, 0, 2.5],
-    ["Ovo cozido", "proteina", 155, 13, 1.1, 11], ["Whey protein", "proteina", 400, 80, 8, 6],
-    ["Banana", "fruta", 89, 1.1, 22.8, 0.3], ["Mamão", "fruta", 40, 0.5, 10.8, 0.1],
-    ["Iogurte natural", "laticinio", 61, 3.5, 4.7, 3.3], ["Queijo branco", "laticinio", 264, 15, 3, 21],
-    ["Brócolis cozido", "vegetal", 35, 2.4, 7.2, 0.4], ["Azeite de oliva", "gordura", 884, 0, 0, 100]
+    ["Acaraje completa", "outro", 289, 8.3, 19.1, 19.9, "profit"],
+    ["Achocolatado", "outro", 86, 3.3, 11.4, 2.7, "profit"],
+    ["Amendoim", "gordura", 567.0, 25.8, 16.1, 49.2, "profit"],
+    ["Amendoim Japonês", "gordura", 497, 20, 39, 28, "profit"],
+    ["Arroz branco cozido", "carboidrato", 130.0, 2.7, 28.2, 0.3, "profit"],
+    ["Arroz carreteiro", "carboidrato", 170.0, 8.0, 25.0, 5.0, "profit"],
+    ["Arroz parboilizado", "carboidrato", 123.0, 2.9, 26.0, 0.4, "profit"],
+    ["Arroz parboilizado cozido", "carboidrato", 123.0, 2.9, 26.0, 0.4, "profit"],
+    ["Arroz Temperado - Linguiça", "carboidrato", 185, 7.8, 19.8, 8.2, "profit"],
+    ["Baião de 2", "carboidrato", 152, 5.5, 21.5, 4.8, "profit"],
+    ["Banana", "fruta", 89.0, 1.1, 22.8, 0.3, "profit"],
+    ["Barra de cereal nutry", "outro", 377, 30, 46.7, 12, "profit"],
+    ["Barra de proteina 3 corações", "outro", 554, 30, 34, 22, "profit"],
+    ["Batata frita com cheedar e bacon", "carboidrato", 318, 6.5, 31, 18.5, "profit"],
+    ["Batata palha", "carboidrato", 548, 6, 48, 36.8, "profit"],
+    ["Bisteca assada", "proteina", 165, 33, 0, 3.5, "profit"],
+    ["Bisteca suína", "proteina", 230.0, 27.0, 0.0, 13.0, "profit"],
+    ["Bolacha sal", "carboidrato", 484, 10, 66, 20, "profit"],
+    ["Bolo de aniversário", "carboidrato", 355, 4.1, 53.2, 13.5, "profit"],
+    ["Bolos mistos", "carboidrato", 345, 4.7, 51.4, 13.8, "profit"],
+    ["Cachorro-quente simples", "outro", 280.0, 10.0, 30.0, 13.0, "profit"],
+    ["Calabresa fina", "gordura", 360, 19, 1.2, 31, "profit"],
+    ["Carne assada", "proteina", 250.0, 29.0, 2.0, 14.0, "profit"],
+    ["Carne cozida bovina", "proteina", 190, 28, 0, 8.5, "profit"],
+    ["Carne moída - Acem", "proteina", 212, 26.7, 0, 11.8, "profit"],
+    ["Carne moída comum", "proteina", 260.0, 26.0, 0.0, 18.0, "profit"],
+    ["Castanha de caju", "gordura", 553.0, 18.0, 30.0, 44.0, "profit"],
+    ["Chocotone", "outro", 372, 6.5, 49, 16.5, "profit"],
+    ["Clube social", "outro", 464, 6.4, 57, 24, "profit"],
+    ["Comida baiana", "outro", 174, 9.9, 13.8, 8.7, "profit"],
+    ["Costela suína", "gordura", 320.0, 25.0, 0.0, 24.0, "profit"],
+    ["Coxa de frango sem pele", "proteina", 175.0, 26.0, 0.0, 7.0, "profit"],
+    ["Coxinha de frango", "outro", 300.0, 10.0, 30.0, 17.0, "profit"],
+    ["Cremosinho", "carboidrato", 118, 3, 19, 3, "profit"],
+    ["Cremosinho zorzo", "carboidrato", 389, 0, 97, 0, "profit"],
+    ["Cuscuz de milho cozido", "carboidrato", 112.0, 2.2, 25.0, 0.7, "profit"],
+    ["Cuscuz Temperado", "carboidrato", 190, 8.4, 15.4, 10.3, "profit"],
+    ["Escondidinho de carne", "carboidrato", 180.0, 10.0, 20.0, 7.0, "profit"],
+    ["Estrogonofe", "proteina", 155, 15.8, 4.2, 8.3, "profit"],
+    ["Farinha lactea com mucilon", "carboidrato", 396, 11.5, 78.5, 4, "profit"],
+    ["Farofa", "carboidrato", 350.0, 3.0, 80.0, 3.0, "profit"],
+    ["Farofa de banana", "fruta", 280, 6.2, 41.6, 10.7, "profit"],
+    ["Feijao com Calabresa", "carboidrato", 114, 6.5, 10.8, 4.8, "profit"],
+    ["Feijão cozido", "carboidrato", 76.0, 4.8, 13.6, 0.5, "profit"],
+    ["Feijão preto", "carboidrato", 77.0, 4.5, 14.0, 0.5, "profit"],
+    ["Frango ao molho", "proteina", 170.0, 25.0, 5.0, 5.0, "profit"],
+    ["Frango desfiado", "proteina", 165.0, 31.0, 0.0, 4.0, "profit"],
+    ["Frango empanado", "proteina", 250.0, 18.0, 15.0, 13.0, "profit"],
+    ["Frango frito", "proteina", 280, 22, 8.5, 17.2, "profit"],
+    ["Frango xadrez", "proteina", 169, 17.9, 7, 12, "profit"],
+    ["Fígado bovino acebolado", "proteina", 198, 22, 5.5, 9.1, "profit"],
+    ["Galinhada", "carboidrato", 145, 6.5, 23, 2.8, "profit"],
+    ["Gema de ovo", "gordura", 322.0, 15.9, 3.6, 26.5, "profit"],
+    ["Hamburguer jundiai 🍔", "proteina", 215, 13.2, 4.2, 16.2, "profit"],
+    ["Hambúrguer caseiro", "proteina", 196, 14.8, 13.7, 8.9, "profit"],
+    ["Hambúrguer de frango", "proteina", 190.0, 18.0, 8.0, 9.0, "profit"],
+    ["Hambúrguer simples", "proteina", 290.0, 14.0, 30.0, 14.0, "profit"],
+    ["Hipercalorico ultra mass", "carboidrato", 369, 4.4, 88.1, 1.4, "profit"],
+    ["Hits sol", "outro", 462, 6.7, 57, 23, "profit"],
+    ["Leite condensado", "laticinio", 314, 8, 57, 6, "profit"],
+    ["Leite integral", "laticinio", 61.0, 3.2, 4.8, 3.3, "profit"],
+    ["Linguiça suína", "gordura", 300.0, 16.0, 2.0, 25.0, "profit"],
+    ["Lombo ao Molho Madeira", "proteina", 165, 22.1, 3.8, 6.5, "profit"],
+    ["Macarronada de soja", "fruta", 144, 8.6, 21.9, 2.8, "profit"],
+    ["Macarrão com Queijo", "fruta", 164, 6.8, 19.5, 6.5, "profit"],
+    ["Macarrão cozido", "fruta", 157.0, 5.8, 30.9, 0.9, "profit"],
+    ["Margarina", "gordura", 717.0, 0.2, 0.7, 81.0, "profit"],
+    ["Maçã", "fruta", 52.0, 0.3, 13.8, 0.2, "profit"],
+    ["Mel", "carboidrato", 304.0, 0.3, 82.4, 0.0, "profit"],
+    ["Miojo", "carboidrato", 81, 1.7, 11.2, 3.2, "profit"],
+    ["Miojo talharim", "carboidrato", 169, 3.7, 23, 6.9, "profit"],
+    ["Mussarela", "laticinio", 300.0, 22.0, 3.0, 22.0, "profit"],
+    ["Ovo inteiro", "proteina", 143.0, 12.6, 0.7, 9.5, "profit"],
+    ["Ovo inteiro frito", "proteina", 240, 14.6, 0.8, 19.5, "profit"],
+    ["Ovo mexido", "outro", 166.0, 10.0, 1.0, 13.0, "profit"],
+    ["Pao brioche", "carboidrato", 300, 8.4, 45, 5.2, "profit"],
+    ["Pasta de amendoim", "gordura", 588.0, 25.0, 20.0, 50.0, "profit"],
+    ["Pastel de carne", "outro", 300.0, 11.0, 32.0, 15.0, "profit"],
+    ["Patinho", "proteina", 219.0, 35.0, 0.0, 8.0, "profit"],
+    ["Patinho frito", "proteina", 219, 31.5, 0, 9.5, "profit"],
+    ["Patê de frango", "proteina", 118.8, 17.8, 4.7, 2.9, "profit"],
+    ["Peito de frango cozido", "proteina", 165.0, 31.0, 0.0, 3.6, "profit"],
+    ["Peito de frango grelhado", "proteina", 190.0, 31.0, 0.0, 7.0, "profit"],
+    ["Peito de frango sem pele", "proteina", 165.0, 31.0, 0.0, 3.6, "profit"],
+    ["Presunto", "proteina", 145.0, 16.0, 2.0, 8.0, "profit"],
+    ["Purê de batata", "carboidrato", 110.0, 2.0, 18.0, 4.0, "profit"],
+    ["Pão de forma", "carboidrato", 265.0, 9.0, 49.0, 3.0, "profit"],
+    ["Pão de hambúrguer", "carboidrato", 275.0, 9.0, 51.0, 4.5, "profit"],
+    ["Pão de leite", "carboidrato", 310.0, 9.0, 53.0, 7.0, "profit"],
+    ["Pão de queijo", "laticinio", 350.0, 8.0, 40.0, 17.0, "profit"],
+    ["Pão doce", "carboidrato", 355, 4.5, 54.7, 13.1, "profit"],
+    ["Pão francês", "carboidrato", 300.0, 9.0, 58.0, 3.0, "profit"],
+    ["Pão integral", "carboidrato", 247.0, 13.0, 41.0, 4.0, "profit"],
+    ["Pão, Presunto e queijo", "laticinio", 299, 15.6, 36, 10, "profit"],
+    ["Queijo minas", "laticinio", 336, 18.8, 2.4, 28, "profit"],
+    ["Requeijão", "laticinio", 250.0, 7.0, 3.0, 23.0, "profit"],
+    ["Requeijão Cremoso", "laticinio", 257, 9.3, 3, 23, "profit"],
+    ["Salada fresca", "vegetal", 16, 0.8, 3.3, 0.1, "profit"],
+    ["Seleta de legumes", "vegetal", 65, 2.2, 12.5, 0.4, "profit"],
+    ["Shake - Pó", "carboidrato", 358, 12.8, 69.3, 3.2, "profit"],
+    ["Sol levinhos", "outro", 448, 8.8, 56, 21, "profit"],
+    ["Strogonoff de frango", "proteina", 170.0, 17.0, 7.0, 8.0, "profit"],
+    ["Tapioca", "carboidrato", 230.0, 0.2, 57.0, 0.0, "profit"],
+    ["Torrada", "carboidrato", 400.0, 11.0, 75.0, 6.0, "profit"],
+    ["Torta salgada de frango", "proteina", 245.0, 14.0, 25.0, 11.0, "profit"],
+    ["Vitamina", "carboidrato", 113.0, 3.8, 21.3, 2.4, "profit"],
+    ["Vitamina de abacate", "fruta", 104, 2.5, 9.9, 6.9, "profit"],
+    ["Vitamina de shake", "outro", 75, 4.9, 12, 1.1, "profit"],
+    ["Whey protein BlackSkull", "proteina", 370, 70, 21, 2.3, "profit"]
   ];
 
   // ===== UTIL =====
@@ -123,11 +226,15 @@ const NUTRI_EMAILS = ["caiovinicios005@gmail.com", "naylachawanne00@gmail.com"];
 
   // ===== DADOS (local por enquanto; trocar por API na próxima etapa) =====
   function carregar() {
-    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.alimentos)) return s; } catch (e) {}
-    return {
-      alimentos: SEED.map((a, i) => ({ id: "b" + i, nome: a[0], categoria: a[1], kcal: a[2], prot: a[3], carb: a[4], gord: a[5], origem: "base" })),
-      clientes: []
-    };
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (!s || !Array.isArray(s.alimentos)) s = { alimentos: [], clientes: [] };
+    const nomes = new Set(s.alimentos.map(a => a.nome.toLowerCase()));
+    SEED.forEach((a, i) => {
+      if (nomes.has(a[0].toLowerCase())) return;
+      s.alimentos.push({ id: "p" + i, nome: a[0], categoria: a[1], kcal: a[2], prot: a[3], carb: a[4], gord: a[5], origem: a[6] });
+    });
+    return s;
   }
   let db = carregar();
   const salvar = () => localStorage.setItem(KEY, JSON.stringify(db));
