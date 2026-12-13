@@ -95,7 +95,7 @@ td.neg{color:var(--red);font-weight:600}
   const GOOGLE_CLIENT_ID = "839853980320-rj6mj6nte2ismj3tlvh0kho4q8t9lcvo.apps.googleusercontent.com";
   const API_URL = "https://script.google.com/macros/s/AKfycbwUWrPX8-Lp2MX8Y8Mew7nSjX-C6sIBFQKZ85YpvPv3N2ZxMGvqXohhbjgfSbdqlK1GpA/exec";
   const NUTRI_EMAILS = ["caiovinicios005@gmail.com", "naylachawanne00@gmail.com"]; // minúsculas
-  const VERSAO = "v1.08 (13/12/2026)";
+  const VERSAO = "v1.09 (13/12/2026)";
   // ===================================================
 </script>
 
@@ -195,8 +195,17 @@ td.neg{color:var(--red);font-weight:600}
     }
   }
 
+  // Refeições padrão sempre na ordem do dia; as personalizadas vêm depois, na ordem em que foram criadas
+  const ordemRef = r => { const i = REFS_PADRAO.indexOf(r); return i < 0 ? 100 : i; };
+  function ordenarRefs(c) {
+    c.refeicoes = c.refeicoes.map((r, i) => ({ r, i }))
+      .sort((a, b) => ordemRef(a.r) - ordemRef(b.r) || a.i - b.i)
+      .map(x => x.r);
+  }
+
   async function sincronizar() {
     db = await api("carregar");
+    db.clientes.forEach(ordenarRefs);
     if (ui.papel === "cliente") {
       const me = db.clientes[0];
       if (me) ui.clienteId = me.id;
