@@ -95,7 +95,7 @@ td.neg{color:var(--red);font-weight:600}
   const GOOGLE_CLIENT_ID = "839853980320-rj6mj6nte2ismj3tlvh0kho4q8t9lcvo.apps.googleusercontent.com";
   const API_URL = "https://script.google.com/macros/s/AKfycbwUWrPX8-Lp2MX8Y8Mew7nSjX-C6sIBFQKZ85YpvPv3N2ZxMGvqXohhbjgfSbdqlK1GpA/exec";
   const NUTRI_EMAILS = ["caiovinicios005@gmail.com", "naylachawanne00@gmail.com"]; // minúsculas
-  const VERSAO = "v1.07 (13/12/2026)";
+  const VERSAO = "v1.08 (13/12/2026)";
   // ===================================================
 </script>
 
@@ -216,7 +216,8 @@ td.neg{color:var(--red);font-weight:600}
       });
       const j = await r.json();
       if (j.erro === "sem_acesso") { ui.email = j.email; ui.papel = "semacesso"; render(); return; }
-      if (j.erro) return toast("Não foi possível confirmar sua conta Google.");
+      if (j.erro === "nao_autenticado") return toast("Conta Google não confirmada. Confira o CLIENT_ID no Code.gs e no index.html.");
+      if (j.erro) return toast("Erro do servidor: " + j.erro);
       ui.sessao = j.dados.sessao;
       ui.email = j.dados.email;
       localStorage.setItem(SESSAO_KEY, JSON.stringify({ sessao: j.dados.sessao, email: j.dados.email, expiraEm: j.dados.expiraEm }));
