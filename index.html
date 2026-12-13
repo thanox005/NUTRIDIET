@@ -95,7 +95,7 @@ td.neg{color:var(--red);font-weight:600}
   const GOOGLE_CLIENT_ID = "839853980320-rj6mj6nte2ismj3tlvh0kho4q8t9lcvo.apps.googleusercontent.com";
   const API_URL = "https://script.google.com/macros/s/AKfycbwUWrPX8-Lp2MX8Y8Mew7nSjX-C6sIBFQKZ85YpvPv3N2ZxMGvqXohhbjgfSbdqlK1GpA/exec";
   const NUTRI_EMAILS = ["caiovinicios005@gmail.com", "naylachawanne00@gmail.com"]; // minúsculas
-  const VERSAO = "v1.05 (11/12/2026)";
+  const VERSAO = "v1.06 (13/12/2026)";
   // ===================================================
 </script>
 
@@ -139,7 +139,7 @@ td.neg{color:var(--red);font-weight:600}
   // ===== ESTADO =====
   let db = { alimentos: [], clientes: [] };
   let ui = {
-    email: null, token: null, papel: null, aba: "hoje", sub: "dieta", clienteId: null, refSel: null,
+    email: null, sessao: null, papel: null, aba: "hoje", sub: "dieta", clienteId: null, refSel: null,
     editAlimento: null, busca: "", buscaEd: "", catBusca: "", alvo: 0,
     ed: null, diaSel: null, mes: hojeISO().slice(0, 7), gisPronto: false
   };
@@ -177,7 +177,7 @@ td.neg{color:var(--red);font-weight:600}
     const r = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ token: ui.token, acao, dados })
+      body: JSON.stringify({ sessao: ui.sessao, acao, dados })
     });
     const j = await r.json();
     if (j.erro === "nao_autenticado") { sessaoExpirou(); throw new Error("sessao"); }
@@ -204,14 +204,26 @@ td.neg{color:var(--red);font-weight:600}
     render();
   }
 
-  // ===== SESSÃO =====
+  // ===== SESSÃO (7 dias, controlada pelo servidor) =====
+  const SESSAO_KEY = "nd_sessao";
+
   async function onGoogleCredential(resp) {
-    const p = decodeJwt(resp.credential);
-    if (!p.email_verified) return toast("E-mail Google não verificado.");
-    ui.token = resp.credential;
-    ui.email = p.email.toLowerCase();
-    sessionStorage.setItem("nd_token", ui.token);
-    await entrarNoApp();
+    try {
+      const r = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ acao: "entrar", token: resp.credential })
+      });
+      const j = await r.json();
+      if (j.erro === "sem_acesso") { ui.email = j.email; ui.papel = "semacesso"; render(); return; }
+      if (j.erro) return toast("Não foi possível confirmar sua conta Google.");
+      ui.sessao = j.dados.sessao;
+      ui.email = j.dados.email;
+      localStorage.setItem(SESSAO_KEY, JSON.stringify({ sessao: j.dados.sessao, email: j.dados.email, expiraEm: j.dados.expiraEm }));
+      await entrarNoApp();
+    } catch (e) {
+      toast("Erro de conexão. Tente de novo.");
+    }
   }
 
   async function entrarNoApp() {
@@ -222,35 +234,34 @@ td.neg{color:var(--red);font-weight:600}
       render();
     } catch (e) {
       if (e.message === "sessao") return;
-      if (e.message === "sem_acesso") { ui.papel = "semacesso"; render(); return; }
       toast("Erro ao conectar: " + e.message);
       render();
     }
   }
 
   function sessaoExpirou() {
-    sessionStorage.removeItem("nd_token");
-    ui.token = null; ui.email = null; ui.papel = null;
+    localStorage.removeItem(SESSAO_KEY);
+    ui.sessao = null; ui.email = null; ui.papel = null;
     toast("Sessão expirada. Entre de novo.");
     render();
   }
 
   function restaurarSessao() {
-    const t = sessionStorage.getItem("nd_token");
-    if (!t) return;
-    try {
-      const p = decodeJwt(t);
-      if (p.exp * 1000 < Date.now()) { sessaoExpirou(); return; }
-      ui.token = t; ui.email = p.email.toLowerCase();
-      ui.papel = "carregando";
-    } catch (e) { sessionStorage.removeItem("nd_token"); }
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(SESSAO_KEY)); } catch (e) {}
+    if (!s || !s.sessao || new Date(s.expiraEm).getTime() < Date.now()) {
+      localStorage.removeItem(SESSAO_KEY);
+      return;
+    }
+    ui.sessao = s.sessao; ui.email = s.email; ui.papel = "carregando";
   }
 
-  function sair() {
-    sessionStorage.removeItem("nd_token");
+  async function sair() {
+    try { await api("sair"); } catch (e) {}
+    localStorage.removeItem(SESSAO_KEY);
     if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
     db = { alimentos: [], clientes: [] };
-    ui = { ...ui, email: null, token: null, papel: null, clienteId: null, aba: "hoje", sub: "dieta", editAlimento: null, ed: null, diaSel: null };
+    ui = { ...ui, email: null, sessao: null, papel: null, clienteId: null, aba: "hoje", sub: "dieta", editAlimento: null, ed: null, diaSel: null };
     render();
   }
 
@@ -424,6 +435,7 @@ td.neg{color:var(--red);font-weight:600}
         <div class="row"><strong>${esc(ed.ref)}</strong><span class="badge">${esc(titulo)}</span></div>
         <button class="ghost xs mt" data-act="fecharEditor">Fechar editor</button>
       </div>
+      ${!ed.inicio ? htmlAvisoDatas(c, ed.ref) : ""}
       ${cards}
       <div class="card"><h3>Adicionar alimento</h3>
         <div class="grid2">
@@ -434,6 +446,18 @@ td.neg{color:var(--red);font-weight:600}
         <input id="busca-ed" data-inp="buscaEd" placeholder="Ex.: pão ovo" value="${esc(ui.buscaEd)}">
         <div id="resultados">${htmlResultados()}</div>
       </div>`;
+  }
+
+  function htmlAvisoDatas(c, ref) {
+    const datas = Object.keys(c.planosDia).filter(d => c.planosDia[d][ref]).sort();
+    if (!datas.length) return "";
+    return `<div class="card" style="border-color:var(--amber)">
+      <strong>Atenção: ${datas.length} dia(s) com plano próprio para ${esc(ref)}</strong>
+      <p class="muted">Esses dias não seguem o padrão que você está editando. Corrija a data prevista de cada um ou remova os lançamentos.</p>
+      ${datas.map(d => `<div class="item"><span class="grow">${fmtData(d)}</span>
+        <button class="ghost xs" data-act="editarDia" data-ref="${esc(ref)}" data-d="${d}">Editar dia</button></div>`).join("")}
+      <button class="danger full mt" data-act="limparDatas" data-ref="${esc(ref)}">Remover todos estes lançamentos</button>
+    </div>`;
   }
 
   function cardOpcao(t, i) {
@@ -653,6 +677,11 @@ td.neg{color:var(--red);font-weight:600}
     editarDia(el) { abrirEditor(el.dataset.ref, el.dataset.d, el.dataset.d); },
 
     fecharEditor() { ui.ed = null; render(); },
+
+    async limparDatas(el) {
+      if (!confirm("Remover todos os lançamentos por data desta refeição? O padrão passa a valer em todos os dias.")) return;
+      await fazer("limparDatas", { clienteId: ui.ed.clienteId, refeicao: el.dataset.ref }, "Lançamentos por data removidos.");
+    },
 
     async salvarOpcao(el) {
       const ed = ui.ed; const i = +el.dataset.i; const t = ed.tipos[i];
