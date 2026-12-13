@@ -95,7 +95,7 @@ td.neg{color:var(--red);font-weight:600}
   const GOOGLE_CLIENT_ID = "839853980320-rj6mj6nte2ismj3tlvh0kho4q8t9lcvo.apps.googleusercontent.com";
   const API_URL = "https://script.google.com/macros/s/AKfycbwUWrPX8-Lp2MX8Y8Mew7nSjX-C6sIBFQKZ85YpvPv3N2ZxMGvqXohhbjgfSbdqlK1GpA/exec";
   const NUTRI_EMAILS = ["caiovinicios005@gmail.com", "naylachawanne00@gmail.com"]; // minúsculas
-  const VERSAO = "v1.06 (13/12/2026)";
+  const VERSAO = "v1.07 (13/12/2026)";
   // ===================================================
 </script>
 
@@ -341,16 +341,32 @@ td.neg{color:var(--red);font-weight:600}
   function abaCliente() {
     const c = cli();
     if (!c) { ui.aba = "clientes"; return abaClientes(); }
-    const subs = [["dieta", "Padrão"], ["calendario", "Calendário"], ["progresso", "Progresso"], ["obs", "Observações"], ["rel", "Relatórios"]];
+    const subs = [["cadastro", "Cadastro"], ["dieta", "Padrão"], ["calendario", "Calendário"], ["progresso", "Progresso"], ["obs", "Observações"], ["rel", "Relatórios"]];
     let corpo;
     if (ui.ed && ui.ed.clienteId === c.id) corpo = htmlEditor(c);
-    else corpo = { dieta: subDieta, calendario: subCalendario, progresso: subProgresso, obs: subObs, rel: subRel }[ui.sub](c);
+    else corpo = { cadastro: htmlDadosCliente, dieta: subDieta, calendario: subCalendario, progresso: subProgresso, obs: subObs, rel: subRel }[ui.sub](c);
     return `<button class="ghost" data-act="aba" data-v="clientes">← Clientes</button>
       <h2 class="mt">${esc(c.emoji)} ${esc(c.nome)}</h2>
       <p class="muted">${esc(c.email)}</p>
       ${tabs(subs, ui.sub, "sub")}
       ${corpo}
       <div class="card mt"><button class="danger" data-act="excluirCliente">Excluir cliente</button></div>`;
+  }
+
+  // -- Cadastro do cliente (editável pela nutricionista) --
+  function htmlDadosCliente(c) {
+    const emojis = ["💪", "🥗", "🏃", "🧘", "🚴", "🍎", "🌿", "⭐"].map(e => `<option ${e === c.emoji ? "selected" : ""}>${e}</option>`).join("");
+    return `<div class="card"><h3>Dados do cliente</h3>
+      <label for="ed-nome">Nome</label><input id="ed-nome" value="${esc(c.nome)}">
+      <label for="ed-email">E-mail Google (login do cliente)</label><input id="ed-email" type="email" autocomplete="off" value="${esc(c.email)}">
+      <label for="ed-emoji">Emoji</label><select id="ed-emoji">${emojis}</select>
+      <div class="grid2">
+        <div><label for="ed-peso">Meta peso (kg)</label><input id="ed-peso" type="number" step="0.1" inputmode="decimal" value="${c.meta.peso}"></div>
+        <div><label for="ed-cal">Meta kcal/dia</label><input id="ed-cal" type="number" inputmode="numeric" value="${c.meta.calorias}"></div>
+      </div>
+      <label for="ed-gord">Meta gordura (%)</label><input id="ed-gord" type="number" step="0.1" inputmode="decimal" value="${c.meta.gordura}">
+      <button class="full" data-act="salvarDadosCliente">Salvar dados do cliente</button>
+    </div>`;
   }
 
   // -- Padrão (vale para todos os dias sem lançamento próprio) --
@@ -639,6 +655,18 @@ td.neg{color:var(--red);font-weight:600}
         nome, email, emoji: $("#n-emoji").value,
         meta: { peso: num($("#n-peso").value), calorias: num($("#n-cal").value), gordura: num($("#n-gord").value) }
       }, "Cliente adicionado.");
+    },
+
+    async salvarDadosCliente() {
+      const c = cli();
+      const nome = $("#ed-nome").value.trim();
+      const email = $("#ed-email").value.trim().toLowerCase();
+      if (!nome || !email) return toast("Informe nome e e-mail.");
+      if (!/^\S+@\S+\.\S+$/.test(email)) return toast("E-mail inválido.");
+      await fazer("salvarCliente", {
+        id: c.id, nome, email, emoji: $("#ed-emoji").value,
+        meta: { peso: num($("#ed-peso").value), calorias: num($("#ed-cal").value), gordura: num($("#ed-gord").value) }
+      }, "Dados do cliente salvos.");
     },
 
     async excluirCliente() {
