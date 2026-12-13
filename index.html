@@ -95,7 +95,7 @@ td.neg{color:var(--red);font-weight:600}
   const GOOGLE_CLIENT_ID = "839853980320-rj6mj6nte2ismj3tlvh0kho4q8t9lcvo.apps.googleusercontent.com";
   const API_URL = "https://script.google.com/macros/s/AKfycbwUWrPX8-Lp2MX8Y8Mew7nSjX-C6sIBFQKZ85YpvPv3N2ZxMGvqXohhbjgfSbdqlK1GpA/exec";
   const NUTRI_EMAILS = ["caiovinicios005@gmail.com", "naylachawanne00@gmail.com"]; // minúsculas
-  const VERSAO = "v1.09 (13/12/2026)";
+  const VERSAO = "v1.10 (13/12/2026)";
   // ===================================================
 </script>
 
@@ -359,8 +359,7 @@ td.neg{color:var(--red);font-weight:600}
       <h2 class="mt">${esc(c.emoji)} ${esc(c.nome)}</h2>
       <p class="muted">${esc(c.email)}</p>
       ${tabs(subs, ui.sub, "sub")}
-      ${corpo}
-      <div class="card mt"><button class="danger" data-act="excluirCliente">Excluir cliente</button></div>`;
+      ${corpo}`;
   }
 
   // -- Cadastro do cliente (editável pela nutricionista) --
@@ -376,6 +375,11 @@ td.neg{color:var(--red);font-weight:600}
       </div>
       <label for="ed-gord">Meta gordura (%)</label><input id="ed-gord" type="number" step="0.1" inputmode="decimal" value="${c.meta.gordura}">
       <button class="full" data-act="salvarDadosCliente">Salvar dados do cliente</button>
+    </div>
+    <div class="card" style="border-color:var(--red)">
+      <h3 style="color:var(--red)">Zona de risco</h3>
+      <p class="muted">Excluir o cliente apaga o cadastro e todo o histórico (dietas, progresso, observações e relatórios). Não dá para desfazer.</p>
+      <button class="danger full" data-act="excluirCliente">Excluir cliente</button>
     </div>`;
   }
 
