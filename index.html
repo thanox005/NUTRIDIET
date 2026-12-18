@@ -77,6 +77,19 @@ td.neg{color:var(--red);font-weight:600}
 #g-btn{display:flex;justify-content:center;margin:12px 0 4px}
 .aviso{background:#FBF1DE;color:#7A5314;border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:10px}
 .rodape{text-align:center;color:var(--muted);font-size:.75rem;margin-top:24px}
+/* Soma de macros x meta */
+.macros{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:10px}
+.macros th,.macros td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--line)}
+.macros th:first-child,.macros td:first-child{text-align:left}
+.macros tr.tot td{font-weight:700}
+.st-ok{color:var(--green)}
+.st-baixo{color:var(--amber)}
+.st-alto{color:var(--red)}
+.barra{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
+.barra i{display:block;height:100%;background:var(--green)}
+.barra.baixo i{background:var(--amber)}
+.barra.alto i{background:var(--red)}
+.it-kcal{font-size:.78rem;color:var(--muted);display:block}
 </style>
 </head>
 <body>
@@ -95,7 +108,7 @@ td.neg{color:var(--red);font-weight:600}
   const GOOGLE_CLIENT_ID = "839853980320-rj6mj6nte2ismj3tlvh0kho4q8t9lcvo.apps.googleusercontent.com";
   const API_URL = "https://script.google.com/macros/s/AKfycbwUWrPX8-Lp2MX8Y8Mew7nSjX-C6sIBFQKZ85YpvPv3N2ZxMGvqXohhbjgfSbdqlK1GpA/exec";
   const NUTRI_EMAILS = ["caiovinicios005@gmail.com", "naylachawanne00@gmail.com"]; // minúsculas
-  const VERSAO = "v1.10 (13/12/2026)";
+  const VERSAO = "v1.11 (18/12/2026)";
   // ===================================================
 </script>
 
@@ -155,6 +168,43 @@ td.neg{color:var(--red);font-weight:600}
       return acc;
     }, { kcal: 0, prot: 0, carb: 0, gord: 0 });
   }
+  // Metas do dia (regras do PROFIT): kcal do Cadastro; proteína 2 g/kg e gordura 1 g/kg da meta de peso;
+  // carboidrato fica com as kcal restantes. Faixa ideal: 90% a 110% da meta.
+  function metaDia(c) {
+    const kcal = num(c.meta.calorias), peso = num(c.meta.peso);
+    if (!kcal) return null;
+    const prot = peso * 2, gord = peso * 1;
+    const carb = Math.max(0, (kcal - prot * 4 - gord * 9) / 4);
+    return { kcal, prot, carb, gord };
+  }
+  // Meta de uma refeição: % do dia definido em PCT (refeições personalizadas não têm %)
+  function metaRef(c, ref) {
+    const m = metaDia(c), pct = PCT[ref];
+    if (!m || !pct) return null;
+    const k = pct / 100;
+    return { pct, kcal: m.kcal * k, prot: m.prot * k, carb: m.carb * k, gord: m.gord * k };
+  }
+  const statusMeta = (v, meta) => !meta ? "" : v < meta * 0.9 ? "baixo" : v > meta * 1.1 ? "alto" : "ok";
+  const resumoKcal = t => { const x = totais(t); return `${Math.round(x.kcal)} kcal · P ${r1(x.prot)} · C ${r1(x.carb)} · G ${r1(x.gord)}`; };
+
+  // Tabela: soma da opção x meta da refeição
+  function htmlSomaMacros(tot, meta) {
+    const linhas = [["Calorias", "kcal", "kcal", 0], ["Proteína", "prot", "g", 1], ["Carboidrato", "carb", "g", 1], ["Gordura", "gord", "g", 1]];
+    const f = (v, d) => d ? r1(v) : Math.round(v);
+    const corpo = linhas.map(([l, k, u, d]) => {
+      if (!meta) return `<tr${k === "kcal" ? ' class="tot"' : ""}><td>${l}</td><td>${f(tot[k], d)} ${u}</td></tr>`;
+      const st = statusMeta(tot[k], meta[k]);
+      const pct = meta[k] ? Math.round(tot[k] / meta[k] * 100) : 0;
+      const dif = tot[k] - meta[k];
+      return `<tr${k === "kcal" ? ' class="tot"' : ""}><td>${l}</td><td>${f(tot[k], d)} ${u}</td><td>${f(meta[k], d)} ${u}</td>
+        <td class="st-${st}">${dif > 0 ? "+" : ""}${f(dif, d)}</td><td class="st-${st}">${pct}%</td></tr>`;
+    }).join("");
+    const cab = meta ? `<tr><th>Soma</th><th>Total</th><th>Meta</th><th>Dif.</th><th>%</th></tr>` : `<tr><th>Soma</th><th>Total</th></tr>`;
+    const st = meta ? statusMeta(tot.kcal, meta.kcal) : "";
+    const barra = meta ? `<div class="barra ${st}" title="kcal em relação à meta"><i style="width:${Math.min(100, Math.round(tot.kcal / meta.kcal * 100))}%"></i></div>` : "";
+    return `<table class="macros">${cab}${corpo}</table>${barra}`;
+  }
+
   const descreveTipo = t => t.itens.map(it => { const f = food(it.id); return f ? `${f.nome} (${it.g} g)` : null; }).filter(Boolean).join(" + ");
 
   // Plano de um dia: usa o lançamento do dia; se faltar uma opção, usa o padrão da refeição
@@ -374,6 +424,7 @@ td.neg{color:var(--red);font-weight:600}
         <div><label for="ed-cal">Meta kcal/dia</label><input id="ed-cal" type="number" inputmode="numeric" value="${c.meta.calorias}"></div>
       </div>
       <label for="ed-gord">Meta gordura (%)</label><input id="ed-gord" type="number" step="0.1" inputmode="decimal" value="${c.meta.gordura}">
+      ${(() => { const m = metaDia(c); return m ? `<p class="muted">Macros por dia (proteína 2 g/kg, gordura 1 g/kg da meta de peso, carboidrato no restante): P ${r1(m.prot)} g · C ${r1(m.carb)} g · G ${r1(m.gord)} g</p>` : ""; })()}
       <button class="full" data-act="salvarDadosCliente">Salvar dados do cliente</button>
     </div>
     <div class="card" style="border-color:var(--red)">
@@ -388,7 +439,15 @@ td.neg{color:var(--red);font-weight:600}
     if (!c.refeicoes.includes(ui.refSel)) ui.refSel = c.refeicoes[0];
     const ref = ui.refSel;
     const opcoes = c.refeicoes.map(r => `<option value="${esc(r)}" ${r === ref ? "selected" : ""}>${esc(r)}</option>`).join("");
-    const resumo = c.refeicoes.map(r => `<div class="item"><span class="grow"><b>${esc(r)}</b></span><span class="muted">${(c.planos[r] || []).filter(t => t.itens.length).length} de 3 opções</span></div>`).join("");
+    const resumo = c.refeicoes.map(r => {
+      const m = metaRef(c, r);
+      const opts = (c.planos[r] || []).map((t, i) => t.itens.length ? { i, kcal: totais(t).kcal } : null).filter(Boolean);
+      const kc = opts.map(o => `<span class="st-${m ? statusMeta(o.kcal, m.kcal) : ""}">Op ${o.i + 1}: ${Math.round(o.kcal)}</span>`).join(" · ");
+      return `<div class="item"><span class="grow"><b>${esc(r)}</b>${m ? ` <small class="muted">meta ${Math.round(m.kcal)} kcal</small>` : ""}
+        ${kc ? `<br><small>${kc} kcal</small>` : ""}</span><span class="muted">${opts.length} de 3 opções</span></div>`;
+    }).join("");
+    const md = metaDia(c);
+    const metaTxt = md ? `<p class="muted">Meta do dia: ${Math.round(md.kcal)} kcal · P ${r1(md.prot)} g · C ${r1(md.carb)} g · G ${r1(md.gord)} g. Verde: dentro de 90% a 110% da meta da refeição.</p>` : `<p class="muted">Cadastre a meta de kcal na aba Cadastro para comparar.</p>`;
     return `
       <div class="card">
         <label for="sel-ref">Refeição</label>
@@ -397,7 +456,7 @@ td.neg{color:var(--red);font-weight:600}
         <div class="row mt"><input id="nova-ref" placeholder="Nova refeição (ex.: Pós-treino)" class="grow" style="margin:0"><button class="ghost" data-act="addRef">Adicionar</button></div>
         ${c.refeicoes.length > 1 ? `<button class="ghost full mt" data-act="remRef" data-ref="${esc(ref)}">Remover "${esc(ref)}" deste cliente</button>` : ""}
       </div>
-      <div class="card"><h3>Resumo do padrão</h3>${resumo}</div>`;
+      <div class="card"><h3>Resumo do padrão</h3>${metaTxt}${resumo}</div>`;
   }
 
   // -- Calendário --
@@ -436,7 +495,7 @@ td.neg{color:var(--red);font-weight:600}
 
   function htmlDia(c, d) {
     const linhas = c.refeicoes.map(ref => {
-      const opts = planoDoDia(c, d, ref).map((t, i) => `<div class="item"><span class="grow"><b>Opção ${i + 1}:</b> ${esc(descreveTipo(t)) || "—"}</span></div>`).join("");
+      const opts = planoDoDia(c, d, ref).map((t, i) => `<div class="item"><span class="grow"><b>Opção ${i + 1}:</b> ${esc(descreveTipo(t)) || "—"}${t.itens.length ? `<br><small class="muted">${resumoKcal(t)}</small>` : ""}</span></div>`).join("");
       return `<div class="card"><div class="row"><h3 style="margin:0">${esc(ref)}</h3>
         <button class="ghost xs" data-act="editarDia" data-ref="${esc(ref)}" data-d="${d}">Editar este dia</button></div>${opts}</div>`;
     }).join("");
@@ -458,11 +517,13 @@ td.neg{color:var(--red);font-weight:600}
     const titulo = !ed.inicio ? "Padrão (todos os dias sem plano próprio)"
       : ed.fim !== ed.inicio ? `Período ${fmtData(ed.inicio)} a ${fmtData(ed.fim)}`
       : `Dia ${fmtData(ed.inicio)}`;
-    const cards = ed.tipos.map((t, i) => cardOpcao(t, i)).join("");
+    const meta = metaRef(c, ed.ref);
+    const cards = ed.tipos.map((t, i) => cardOpcao(t, i, meta)).join("");
     const alvos = [0, 1, 2].map(i => `<option value="${i}" ${i === ui.alvo ? "selected" : ""}>Opção ${i + 1}</option>`).join("");
     const cats = Object.entries(CATS).map(([k, l]) => `<option value="${k}" ${ui.catBusca === k ? "selected" : ""}>${l}</option>`).join("");
     return `<div class="card editor">
         <div class="row"><strong>${esc(ed.ref)}</strong><span class="badge">${esc(titulo)}</span></div>
+        ${htmlMetaRef(c, ed.ref)}
         <button class="ghost xs mt" data-act="fecharEditor">Fechar editor</button>
       </div>
       ${!ed.inicio ? htmlAvisoDatas(c, ed.ref) : ""}
@@ -478,6 +539,13 @@ td.neg{color:var(--red);font-weight:600}
       </div>`;
   }
 
+  function htmlMetaRef(c, ref) {
+    const m = metaRef(c, ref);
+    if (!metaDia(c)) return `<p class="muted mt" style="margin-bottom:0">Sem meta de kcal no Cadastro. As opções mostram só a soma.</p>`;
+    if (!m) return `<p class="muted mt" style="margin-bottom:0">Refeição personalizada: sem % do dia definido, as opções mostram só a soma.</p>`;
+    return `<p class="muted mt" style="margin-bottom:0"><b>Meta da refeição (${m.pct}% do dia):</b> ${Math.round(m.kcal)} kcal · P ${r1(m.prot)} g · C ${r1(m.carb)} g · G ${r1(m.gord)} g</p>`;
+  }
+
   function htmlAvisoDatas(c, ref) {
     const datas = Object.keys(c.planosDia).filter(d => c.planosDia[d][ref]).sort();
     if (!datas.length) return "";
@@ -490,22 +558,26 @@ td.neg{color:var(--red);font-weight:600}
     </div>`;
   }
 
-  function cardOpcao(t, i) {
+  function cardOpcao(t, i, meta) {
     const tot = totais(t);
+    const st = meta ? statusMeta(tot.kcal, meta.kcal) : "";
     const itens = t.itens.map((it, j) => {
       const f = food(it.id); if (!f) return "";
-      return `<div class="item"><span class="grow">${esc(f.nome)}</span>
+      const k = it.g / 100;
+      return `<div class="item"><span class="grow">${esc(f.nome)}
+        <span class="it-kcal">${Math.round(f.kcal * k)} kcal · P ${r1(f.prot * k)} · C ${r1(f.carb * k)} · G ${r1(f.gord * k)}</span></span>
         <input type="number" min="0" step="5" inputmode="numeric" class="g" value="${it.g}" data-chg="qtdEd" data-i="${i}" data-j="${j}" aria-label="gramas de ${esc(f.nome)}">
         <span class="muted">g</span>
         <button class="ghost xs" data-act="remItemEd" data-i="${i}" data-j="${j}" aria-label="remover">✕</button></div>`;
     }).join("") || `<small class="muted">Sem alimentos nesta opção.</small>`;
     return `<div class="card">
       <div class="row"><strong>Opção ${i + 1}</strong>
-        <span class="badge">${Math.round(tot.kcal)} kcal · P ${r1(tot.prot)} · C ${r1(tot.carb)} · G ${r1(tot.gord)}</span></div>
+        <span class="badge${st === "ok" ? " ok" : ""}">${Math.round(tot.kcal)}${meta ? ` / ${Math.round(meta.kcal)}` : ""} kcal</span></div>
       <div class="row mt"><span class="thumb"><img id="prev-${i}" src="${esc(t.imagem || ICONE)}" alt=""></span>
         <div class="grow"><label for="link-${i}">Link da imagem</label>
         <input id="link-${i}" data-inp="link" data-i="${i}" value="${esc(t.imagem || "")}" placeholder="https://…" style="margin:0"></div></div>
       ${itens}
+      ${t.itens.length ? htmlSomaMacros(tot, meta) : ""}
       <button class="full mt" data-act="salvarOpcao" data-i="${i}">Salvar opção ${i + 1}</button>
     </div>`;
   }
